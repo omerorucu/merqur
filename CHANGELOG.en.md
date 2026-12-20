@@ -6,6 +6,75 @@
 
 ---
 
+## [3.0.0] — December 2026 · **Quality and Validation Release**
+
+> "Societies that wish to live in comfort without working, without tiring and without producing are doomed to lose first their dignity, then their freedom, and finally their independence and their future."
+> — Mustafa Kemal Atatürk
+
+> "Las sociedades que quieren vivir cómodamente sin trabajar, sin cansarse y sin producir están condenadas a perder primero su dignidad, luego su libertad y después su independencia y su porvenir."
+> — Mustafa Kemal Atatürk
+
+MerQur 3.0.0 adds the "Quality and Industrial" category, two new spatial analyses and formula-based variable computation; all numbers are written with a decimal point in every language. Existing analyses were re-examined in an extensive validation series against common reference software and definitions in the literature, and the handling of undefined values, small samples and edge-case data was corrected. Results of some existing analyses may differ; details are below.
+
+### New analyses and features
+
+- **Quality and Industrial category (12 analyses):** Variables control charts (X̄-R, X̄-S, I-MR), attributes control charts (p, np, c, u), CUSUM and EWMA charts, process capability (Cp, Cpk, Pp, Ppk, Cpm), crossed Gage R&R, attribute agreement analysis, Pareto analysis, attributes acceptance sampling, Weibull reliability analysis, multi-vari chart, two-level factorial design (including fractional and Plackett-Burman) and Taguchi design (orthogonal arrays, signal-to-noise analysis).
+- **Global Moran's I and SAC (spatial lag + error):** Spatial autocorrelation with I per variable, expected value, z and p (optional permutation p) and a Moran scatter plot; the SAC model with the same neighborhood and weight options.
+- **Compute Variable:** Creates a new numeric column from a formula. The formula is stored with the data transformations; when a script (.mqs) is replayed it is recomputed with the same engine, and undo/redo keeps it in step.
+- **Example data:** The button in the analysis title loads a ready-made example dataset for the selected analysis, organized by field of science. The catalog covers all 184 analyses; the "General" field contains the Reference Book examples, a separate submenu holds validation scenarios, and a custom example folder can be chosen.
+- **Analysis count:** 184 analyses in 22 categories (14 new analyses).
+- **One number format:** In result text, charts, tables, row counts and number boxes the decimal separator is a point in every language and the thousands separator is a comma (1,234.5). The position of the percent sign still follows the language (%33.3 / 33.3%). Data files with decimal commas are read as before.
+- **Full-precision export:** Card saving and batch script outputs include a full-precision JSON and CSV record of the values, with the data checksum (SHA-256), n, confidence level, alternative and run id. Batch outputs carry the program version.
+- **Decision and undefined value display:** Test results are separated into "rejected", "not rejected" and "undecidable"; x/0 is the limit ±∞, 0/0 is undefined, and no decision sentence is written for an undefined p.
+- **Level order:** Categorical levels are ordered by the defined order, otherwise numeric/natural order, otherwise alphabetical, and the rule applied is printed. An optional "recognize ordinal words" setting (off by default) recognizes ordered word sequences (e.g. low-medium-high). A warning is given when a script step saved with an earlier version could be affected by an order difference.
+- **New options:** MacKinnon (1996) p method for ADF and Phillips-Perron and the ADF effective sample; selection criterion (AICc, AIC, BIC) in automatic ARIMA; second variable set (WITH) and p-adjustment family in correlation; exact Spearman p (AS 89); QR rank tolerance in linear regression; observed-Hessian covariance in negative binomial GLM; Monte Carlo bandwidth design in GWR; ties option in non-metric MDS; reference level and L-matrix contrasts in Cox; residual sd, profile CI and model comparison in the linear mixed model; Tukey-Kramer in two-way and mixed ANOVA; unadjusted Dunn and letter display after Kruskal-Wallis; RMSE-based d for Tukey pairs; mean structure and modification indices in CFA; rate-unit option in age standardization and a "minlike" exact p for SMR.
+
+### Analyses with changed results
+
+Results are identical to 2.9.1 except in the cases below. New analyses are not listed.
+
+| Analysis | When the result changes | Example, before (2.9.1) → after (3.0.0) |
+|---|---|---|
+| Exponential smoothing (ETS) | Missing value inside the series | The longest contiguous stretch was used (n = 53); now no row is dropped, the state advances by the one-step forecast, n = 83 (one of 84 observations missing) |
+| Mann-Whitney U | Effect size r (rank-biserial) | The sign flips: r → −r (r = 2U₁/(n₁n₂) − 1; same direction as the Hodges-Lehmann shift and the effect-size module) |
+| Wilcoxon signed rank | z with continuity correction on | z and p now come from the same statistic: \|z\| 7.8847 (uncorrected) → 7.8831 (corrected) |
+| Multiple-response cross table | Two sets contain the same columns; p adjustment | 16 cells 0 and "all p ≥ 0.05" → real co-selection counts (diagonal 37, 39, 41, 32); a repeated pair is tested once, p adjustment only over tested cells |
+| Partial correlation | A variable is a linear combination of the controls | r = nan, semi-partial r = 0.0000 → undefined (with the reason) |
+| Two-way, mixed and repeated-measures ANOVA | Error variance exactly zero | F = 1e30-like floating-point noise, p < .0001 → F = ∞ or undefined, p undefined |
+| Confusion matrix | LR+, LR− and DOR that are positive/0 | "—" → ∞ (only 0/0 stays undefined) |
+| Investment performance | Constant benchmark return | Tracking error and information ratio undefined → computed |
+| Portfolio optimization | An asset with constant returns | No summary → equal-weight portfolio summary |
+| Value at risk and expected shortfall | 3 to 29 returns | Error (at least 30 returns) → result with a small-sample warning |
+| Granger causality | Series takes 3 or fewer distinct values | "Constant series" error → computed (only a series with standard deviation 0 stops) |
+| Time-dependent Cox | Fewer than 20 rows | Error → estimate |
+| Confirmatory factor analysis, spatial SAR and SEM, regularized regression | n < 30 (CFA) or n < 20 (SAR/SEM, LASSO) | Error → estimate with a small-sample warning (explicit message in CFA when n ≤ number of indicators) |
+| Meta-analysis | Data where Egger, Begg or trim-and-fill is undefined | The main model and meta-regression were blocked → main result is given, the undefined test is stated |
+| Logistic and multinomial logistic | Exactly aliased predictor; separated or diverged fit | Error or classification output → aliased predictor dropped with a warning; no classification or fit output from a separated fit |
+| Discriminant analysis (LDA, QDA) | Leave-one-out validation when the class order of the priors differs | Priors are matched by label; validation results can change |
+| Hausman test (panel) | Covariance difference not positive definite | p is written with the reference definition (warning kept; the test does not enter the model recommendation) |
+| Two-level comparisons such as Mann-Whitney, Fisher, CMH, logistic | Categorical level has no defined order and row order differs from alphabetical | Direction depended on row order → fixed direction by the level-order rule (shuffling rows no longer changes the result) |
+
+### Corrections
+
+- **Undefined and infinite values:** The undefined-value rule applies to skewness, kurtosis and permutation tests on constant data, designs with zero error variance, chi-square tests with all weights zero, uninformative exact tests (McNemar, Cochran Q) and tables with a zero total; floating-point noise is not treated as a result. No decision sentence is written for an undefined p.
+- **Kendall tau:** The output states that the confidence interval uses the Fieller standard error and that the p value is exact for n < 50 without ties and otherwise uses the tie-corrected normal approximation.
+- **Table header:** In Turkish result tables the standard error column is headed "SE" everywhere (a table symbol like z, p, OR); sentences keep "SH". English and Spanish tables are unchanged.
+- **Result text and messages:** Undefined R² is written as "—"; the n on the result card is the analysed n; a reason and a translated message replace raw error text (NLS, short series, insufficient memory, singular design, single-class response, event column used in an interaction).
+- **Panel:** In two-way fixed effects, a variable absorbed by the time effect is reported as collinear instead of "time-invariant"; tests are guarded scale-independently in zero-residual designs; an unavailable Hausman test is not counted as non-significant in the model recommendation.
+- **Time series:** ETS model setup works on a series with interior missing values; constant or gapped series and degenerate ETS fits give explicit messages; likelihood and inference conditions for leading missing values in ARIMA were clarified; short series get an ACF note and a reasoned message.
+- **Survival:** In competing risks the group CIF is written at the chosen times; the low-event warning no longer says "skipped" when the model was fitted; in Cox, a time or event column used in an interaction term gives a translated error; messages for undefined log-rank and RMST; an observed-time SD row for uncensored groups.
+- **Survey analyses:** Integer-coded levels with missing values are written "0"/"1" in weighted frequency and subgroup count tables; the APA line for the total writes the confidence interval with thousands separators; a note on observations read and used.
+- **Multiple comparison and effect size:** Test labels are no longer truncated; the panel's own note line no longer produces a false "line skipped" warning; Bland-Altman uses one constant-difference rule; Mann-Whitney and the effect-size module use the same sign rule.
+- **Multiple-mediator path diagram:** Each mediator is drawn as its own box; a_i, b_i and the direct series paths are shown.
+- **Response surface:** The coefficient table note matches the column header (SE); long interaction names no longer shift the columns.
+- **Charts:** No KDE or normal curve on a constant series in the histogram; at most about 12 tick labels on Bayesian ANOVA axes; level numbers and factor names are written separately on the Taguchi main-effect plot.
+- **GWR:** If parallel bandwidth selection fails for any reason it is retried in a single process; no failure without a message remains.
+- **Batch selection:** The identifier column is not flagged.
+- **Reliability and kappa:** ICC states the number of subjects dropped for a missing rating; a type mismatch between text "1" and number 1 labels gives a translated message.
+- **Help and interface hints:** Decision states, the level-order rule, full-precision export and the script-order warning are described in the help; version wording was removed from hint texts; all new analyses come with names and texts in Turkish, English and Spanish.
+
+---
+
 ## [2.9.1] — November 2026 · **Stable Release**
 
 > "Societies that wish to live in comfort without working, without tiring and without producing are doomed to lose first their dignity, then their freedom, and finally their independence and their future."
