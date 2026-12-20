@@ -17,10 +17,10 @@
 
 ---
 
-![Version](https://img.shields.io/badge/version-2.9.1-7C3AED?style=flat-square)
+![Version](https://img.shields.io/badge/version-3.0.0-7C3AED?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=flat-square)
 ![Languages](https://img.shields.io/badge/i18n-TR%20%7C%20EN%20%7C%20ES-success?style=flat-square)
-![Analyses](https://img.shields.io/badge/analyses-170%20%2B%207%20map-7C3AED?style=flat-square)
+![Analyses](https://img.shields.io/badge/analyses-184%20%2B%207%20map-7C3AED?style=flat-square)
 ![APA 7](https://img.shields.io/badge/reports-APA%207-27AE60?style=flat-square)
 ![Validated](https://img.shields.io/badge/validated-R%20%7C%20SPSS%20%7C%20SAS-0F766E?style=flat-square)
 
@@ -50,7 +50,7 @@ errors found in these comparisons were fixed (see [Validation](#-validated-again
 
 <div align="center">
 
-| **170** | **21** | **7** | **APA 7** |
+| **184** | **22** | **7** | **APA 7** |
 |:---:|:---:|:---:|:---:|
 | Statistical<br>Analyses | Analysis<br>Categories | Map-tab<br>Methods | Report<br>Generator |
 
@@ -140,8 +140,8 @@ SHA-256** of every file, so each comparison can be reproduced from the original 
   sensitivity analysis.
 - Fully empty rows inside a file are kept as observations (as R does); only trailing empty rows are dropped.
 
-### 2 · 170 analyses with professional options
-- **20 categories** in the Statistics tab: descriptive statistics, normality, parametric and
+### 2 · 184 analyses with professional options
+- **22 categories** in the Statistics tab: descriptive statistics, normality, parametric and
   non-parametric tests, categorical data, multiple response, association and multivariate, meta-analysis,
   regression, econometrics and causal inference, classification, clustering and dimension reduction,
   scales and surveys, complex samples, advanced models, survival, time series, finance and economics, clinical reporting.
@@ -209,19 +209,17 @@ SHA-256** of every file, so each comparison can be reproduced from the original 
 
 > Pre-built binaries — no Python installation required.
 
-**Latest release: v2.9.1** — see the
-[release notes](https://github.com/omerorucu/merqur/releases/tag/v2.9.1) and the
+**Latest release: v3.0.0** — see the
+[release notes](https://github.com/omerorucu/merqur/releases/tag/v3.0.0) and the
 full changelog in [English](CHANGELOG.en.md) or [Turkish](CHANGELOG.md).
-
-> **macOS:** the macOS build of v2.9.1 will be added later; until then, the macOS rows below link to v2.5.0.
 
 | Platform | Installer | Notes |
 |---|---|---|
-| 🪟 **Windows 10/11** | [`MerQur-2.9.1-windows-x64-Setup.exe`](https://github.com/omerorucu/merqur/releases/download/v2.9.1/MerQur-2.9.1-windows-x64-Setup.exe) · 351 MB | Code-signed · run the installer |
-| 🪟 **Windows portable** | [`MerQur-2.9.1-windows-x64-portable.zip`](https://github.com/omerorucu/merqur/releases/download/v2.9.1/MerQur-2.9.1-windows-x64-portable.zip) · 525 MB | Extract & run `MerQur.exe` |
-| 🍎 **macOS (Apple Silicon)** | [`MerQur-2.5.0-macos.dmg`](https://github.com/omerorucu/merqur/releases/download/v2.5.0/MerQur-2.5.0-macos.dmg) · 587 MB | Notarized by Apple · macOS 12.3 or later · open the DMG and drag MerQur to Applications |
-| 🍎 **macOS (Intel)** | [`MerQur-2.5.0-macos-intel.dmg`](https://github.com/omerorucu/merqur/releases/download/v2.5.0/MerQur-2.5.0-macos-intel.dmg) · 640 MB | Notarized by Apple · macOS 12 or later · for Intel Macs; the row above is for Apple Silicon |
-| 🐧 **Linux** | [`MerQur-2.9.1-linux-x86_64.AppImage`](https://github.com/omerorucu/merqur/releases/download/v2.9.1/MerQur-2.9.1-linux-x86_64.AppImage) · 932 MB | `chmod +x` & run |
+| 🪟 **Windows 10/11** | [`MerQur-3.0.0-windows-x64-Setup.exe`](https://github.com/omerorucu/merqur/releases/download/v3.0.0/MerQur-3.0.0-windows-x64-Setup.exe) · 365 MB | Code-signed · run the installer |
+| 🪟 **Windows portable** | [`MerQur-3.0.0-windows-x64-portable.zip`](https://github.com/omerorucu/merqur/releases/download/v3.0.0/MerQur-3.0.0-windows-x64-portable.zip) · 561 MB | Extract & run `MerQur.exe` |
+| 🍎 **macOS (Apple Silicon)** | [`MerQur-3.0.0-macos.dmg`](https://github.com/omerorucu/merqur/releases/download/v3.0.0/MerQur-3.0.0-macos.dmg) · 633 MB | Notarized by Apple · macOS 12.3 or later · open the DMG and drag MerQur to Applications |
+| 🍎 **macOS (Intel)** | [`MerQur-3.0.0-macos-intel.dmg`](https://github.com/omerorucu/merqur/releases/download/v3.0.0/MerQur-3.0.0-macos-intel.dmg) · 687 MB | Notarized by Apple · macOS 12 or later · for Intel Macs; the row above is for Apple Silicon |
+| 🐧 **Linux** | [`MerQur-3.0.0-linux-x86_64.AppImage`](https://github.com/omerorucu/merqur/releases/download/v3.0.0/MerQur-3.0.0-linux-x86_64.AppImage) · 959 MB | `chmod +x` & run |
 
 **Linux notes** — the AppImage is built on Ubuntu 22.04 and runs on 64-bit distributions with glibc 2.35
 or later (Ubuntu 22.04+, Debian 12+, Linux Mint 21+, Fedora 36+). If it does not start:
@@ -252,7 +250,7 @@ Forest Genetics, Agriculture/Forestry/Aquatic, Sport Sciences). Download them fr
 2. **Data tab** — columns are auto-classified:
    - 🔵 Numeric · 🟠 Categorical · 🟢 Geo (lat/lon) · 🟣 Date · 🔴 Binary · ⚪ Text
    - Multi-choice columns (comma/semicolon-separated) auto-highlighted in purple
-3. **Statistics tab** — pick analysis from the sidebar (170 options across 21 categories)
+3. **Statistics tab** — pick analysis from the sidebar (184 options across 22 categories)
 4. **Run** ▶ — results appear as a **card** with Results / Chart / Table / Frequency tabs
 5. **Report tab** — select cards → export to **DOCX / PDF / HTML / Excel** with cover page
 
@@ -271,23 +269,36 @@ t(118) = 2.45, p = .016, d = 0.45 (small)
 ## 🧮 Analysis Catalogue
 
 <details>
-<summary><b>📊 Descriptive Statistics</b> — 5 analyses</summary>
+<summary><b>📊 Descriptive</b> — 2 analyses</summary>
 
-- Descriptive statistics (M, SD, IQR, skewness, kurtosis)
-- Normality tests (Shapiro-Wilk, Kolmogorov-Smirnov, Anderson-Darling)
-- Frequency analysis
-- Outlier detection (IQR, Z-score, modified Z-score)
-- Bland-Altman agreement analysis
+- Descriptive Statistics
+- Tolerance Intervals (Normal and Distribution-Free)
 
 </details>
 
 <details>
-<summary><b>📈 Parametric Tests</b> — 11 analyses</summary>
+<summary><b>🔍 Normality</b> — 1 analysis</summary>
 
-- One-sample / Independent / Paired t-tests
-- One-way / Two-way / Repeated-measures ANOVA
-- ANCOVA · MANOVA
-- Bootstrap CI · Permutation Test
+- Normality Tests
+
+</details>
+
+<details>
+<summary><b>📈 Parametric Tests</b> — 14 analyses</summary>
+
+- One-Sample t-Test
+- Independent t-Test
+- Paired t-Test
+- One-Way ANOVA
+- Analysis of Means (ANOM)
+- Two-Way ANOVA
+- Repeated Measures ANOVA
+- Mixed-Design (Split-Plot) ANOVA
+- Multi-Location Randomized Complete Block Design (Combined Analysis)
+- MANOVA
+- ANCOVA
+- Bootstrap CI
+- Permutation Test
 - Multiple Comparison Correction
 
 </details>
@@ -297,89 +308,284 @@ t(118) = 2.45, p = .016, d = 0.45 (small)
 
 - Mann-Whitney U
 - Wilcoxon Signed-Rank
-- Kruskal-Wallis · Friedman
-- Binomial · Sign · Runs Test
+- Kruskal-Wallis
+- Friedman
+- Binomial Test
+- Sign Test
+- Runs Test
 
 </details>
 
 <details>
-<summary><b>📋 Categorical Data</b> — 7 analyses</summary>
+<summary><b>📋 Categorical Data</b> — 9 analyses</summary>
 
-- Chi-square independence & goodness-of-fit
+- Chi-Square Independence
+- Chi-Square Goodness of Fit
+- Fisher's Exact Test
+- McNemar Test
+- Cohen's Kappa
+- Cochran-Mantel-Haenszel (CMH)
+- Age Standardization and SMR
+- Log-Linear Model
 - Crosstab
-- Multi-Response (MR Frequency, MR×Categorical, MR×MR)
-- Cochran's Q
-- Conditional Logit (choice model)
 
 </details>
 
 <details>
-<summary><b>🔗 Association & Regression</b> — 17 analyses</summary>
+<summary><b>📋 Multi-Choice Responses</b> — 4 analyses</summary>
 
-- Pearson · Spearman · Kendall correlations
-- Bland-Altman · Effect Size · Canonical Correlation (CCA)
-- Multiple linear regression with interactions & polynomials
-- Logistic regression
-- Ridge · LASSO · ElasticNet (regularised)
-- Robust regression (Huber, Tukey biweight)
-- Quantile regression
-- Mediation · Path analysis
-- LMM · GLMM · GEE (mixed models)
-- Multiple imputation
+- MR Frequency Analysis
+- MR × Categorical Crosstab
+- MR × MR Crosstab
+- Cochran's Q Test
 
 </details>
 
 <details>
-<summary><b>⏱ Survival Analysis</b> — 5 analyses</summary>
+<summary><b>🔗 Association</b> — 6 analyses</summary>
 
-- Kaplan-Meier survival curves
-- Cox regression (proportional hazards)
-- Parametric survival (AFT — Weibull, Log-Normal, Log-Logistic)
-- Competing Risks (Cause-specific Cox + CIF)
-- Time-dependent Cox
-
-</details>
-
-<details>
-<summary><b>🎯 Classification</b> — 3 analyses</summary>
-
-- ROC curve (with optimal threshold via Youden's J)
-- TSS (True Skill Statistic)
-- Confusion matrix metrics (10 metrics including MCC, Cohen's κ)
+- Correlation Analysis
+- Bland-Altman
+- Effect Size Calculator
+- Canonical Correlation
+- Correspondence Analysis (CA)
+- Variable Clustering
 
 </details>
 
 <details>
-<summary><b>🧬 Clustering & Dimensionality</b> — 5 analyses</summary>
+<summary><b>🧩 Meta-Analysis</b> — 1 analysis</summary>
 
-- K-Means · Hierarchical · DBSCAN
-- PCA · t-SNE
-
-</details>
-
-<details>
-<summary><b>📝 Survey & Reliability</b> — 8 analyses</summary>
-
-- Cronbach's α (with item-deletion analysis)
-- Likert scale analysis (5/7-point auto-detect)
-- Exploratory Factor Analysis (EFA — KMO, Bartlett, Varimax)
-- Confirmatory Factor Analysis (CFA — CFI, TLI, RMSEA)
-- ICC (6 variants)
-- Survey Means / Freq / Total (Taylor linearisation)
+- Meta-Analysis
 
 </details>
 
 <details>
-<summary><b>🧪 Modern Statistics</b> — 4 analyses</summary>
+<summary><b>📐 Regression</b> — 14 analyses</summary>
 
-- GAM (Generalized Additive Models with splines)
+- Multiple Linear Regression
+- Logistic Regression
+- Poisson / Negative Binomial Regression
+- Gamma / Inverse Gaussian / Tweedie GLM
+- Relative Risk and Prevalence Ratio (Log-Binomial / Modified Poisson)
+- Multinomial Logistic Regression
+- Ordinal Logistic Regression
+- Ridge Regression
+- Lasso Regression
+- LMM (Linear Mixed Models)
+- Nested LMM (Multi-Level Hierarchical Mixed Model)
+- Crossed LMM (Crossed Random Effects Mixed Model)
+- GEE (Generalized Estimating Equations)
+- GLMM (Generalized Linear Mixed Models)
+
+</details>
+
+<details>
+<summary><b>🏛 Econometrics / Causal Inference</b> — 7 analyses</summary>
+
+- Panel Data Regression
+- Panel Additional Tests and Estimators
+- Instrumental Variables (2SLS)
+- Propensity Score Analysis
+- Difference-in-Differences (DiD)
+- Sample Selection and Truncated Regression (Heckman)
+- Robust Standard Errors (HC / HAC / Cluster)
+
+</details>
+
+<details>
+<summary><b>🎯 Classification</b> — 11 analyses</summary>
+
+- ROC Curve
+- TSS
+- Confusion Matrix Metrics
+- Random Forest
+- Support Vector Machine (SVM)
+- Gradient Boosting
+- Decision Tree (CART)
+- Neural Network (MLP)
+- k-Nearest Neighbors (KNN)
+- Naive Bayes
 - Discriminant Analysis (LDA / QDA)
-- SEM (Structural Equation Modelling)
 
 </details>
 
 <details>
-<summary><b>🗺 Spatial Analysis</b> — 5 analyses</summary>
+<summary><b>🧬 Clustering</b> — 9 analyses</summary>
+
+- K-Means Clustering
+- Hierarchical Clustering
+- DBSCAN
+- Latent Class Analysis (LCA)
+- Latent Profile Analysis (LPA)
+- PCA
+- t-SNE
+- Multidimensional Scaling (MDS)
+- UMAP
+
+</details>
+
+<details>
+<summary><b>📝 Survey</b> — 9 analyses</summary>
+
+- Cronbach's Alpha
+- Likert Scale Analysis
+- Exploratory Factor Analysis (EFA)
+- ICC (Intraclass Correlation)
+- CFA (Confirmatory Factor Analysis)
+- Structural Equation Model (SEM)
+- PLS-SEM (Partial Least Squares Path Modeling)
+- Item Response Theory (IRT / Rasch)
+- Content Validity (Lawshe CVR / CVI)
+
+</details>
+
+<details>
+<summary><b>🗂 Complex Survey</b> — 7 analyses</summary>
+
+- Weighted Mean (Survey Means)
+- Weighted Frequency (Survey Freq)
+- Weighted Total (Survey Total)
+- Weighted Linear Regression (Survey Reg.)
+- Weighted Logistic Regression (Survey Logistic)
+- Complex-Survey Ordinal Logistic Regression
+- Complex-Survey Multinomial Logistic Regression
+
+</details>
+
+<details>
+<summary><b>⚡ Advanced</b> — 23 analyses</summary>
+
+- VARCOMP (Variance Components Analysis)
+- GAM (Non-Linear Regression)
+- LOESS (Local Regression)
+- Response Surface Regression
+- Non-Linear Regression
+- Robust Regression (M-estimator)
+- Quantile Regression
+- Regularized Regression (LASSO/Ridge/ElasticNet)
+- Partial Least Squares (PLS)
+- Probit Regression
+- Tobit Regression (Censored)
+- Conditional Logit (Choice Model)
+- Bayesian t-Test (BEST)
+- Bayesian Correlation
+- Bayesian ANOVA
+- Bayesian Linear Regression
+- Hierarchical Bayesian Regression
+- SAR (Spatial Autoregressive Lag)
+- Spatial Error Model
+- GWR (Geographically Weighted Regression)
+- Global Moran's I
+- SAC (Spatial Lag + Error)
+- Multiple Imputation
+
+</details>
+
+<details>
+<summary><b>🔀 Moderation & Mediation</b> — 7 analyses</summary>
+
+- Moderation Analysis
+- Mediation and Conditional Process Analysis
+- Multilevel Mediation
+- Path Analysis
+- Causal Mediation Analysis
+- Multilevel SEM Mediation
+- Bayesian Mediation Analysis
+
+</details>
+
+<details>
+<summary><b>⏱ Survival</b> — 8 analyses</summary>
+
+- Kaplan-Meier Survival Analysis
+- Cox Regression
+- Parametric Survival (AFT)
+- Competing Risks
+- Time-dependent Cox Regression
+- Complex-Survey Cox Regression (Weighted)
+- Interval-Censored Survival
+- Frailty Cox
+
+</details>
+
+<details>
+<summary><b>📅 Time Series</b> — 15 analyses</summary>
+
+- Time Series
+- STL Seasonal Decomposition
+- ARIMA Forecast
+- Exponential Smoothing (Holt-Winters)
+- Mann-Kendall + Sen's Slope
+- Anomaly Detection
+- VAR (Vector Autoregression)
+- Cointegration (Johansen / Engle-Granger)
+- GARCH (Volatility Model)
+- Unobserved Components Model (Structural Time Series)
+- Causality (Granger / Toda-Yamamoto / Hatemi-J)
+- Unit Root Tests (DF-GLS / ERS / Ng-Perron / Zivot-Andrews)
+- Cointegration with Breaks (Phillips-Ouliaris / Gregory-Hansen)
+- Forecast Accuracy Comparison (Diebold-Mariano)
+- Volatility Spillover (Diebold-Yilmaz) and Generalized IRF
+
+</details>
+
+<details>
+<summary><b>💹 Finance</b> — 5 analyses</summary>
+
+- Event Study
+- Fama-MacBeth and Multifactor Asset Pricing
+- Portfolio Optimization (Markowitz)
+- Investment Performance Measures
+- Value at Risk and Expected Shortfall (VaR / ES)
+
+</details>
+
+<details>
+<summary><b>💹 Economics</b> — 3 analyses</summary>
+
+- Oaxaca-Blinder Decomposition
+- Inequality and Poverty Measures
+- Trend and Cycle Filters
+
+</details>
+
+<details>
+<summary><b>🩺 Clinical Reporting</b> — 10 analyses</summary>
+
+- Trend in Proportions (Cochran-Armitage)
+- Peto Odds Ratio Meta-Analysis
+- Restricted Mean Survival Time (RMST) Difference
+- Landmark Survival Analysis
+- Additive Interaction (RERI, AP, Synergy Index)
+- Population Attributable Fraction (PAF)
+- Cumulative Meta-Analysis
+- Calibration and Decision Curve Analysis
+- Table 1 (Baseline Characteristics)
+- Minimization (Pocock-Simon Allocation)
+
+</details>
+
+<details>
+<summary><b>🏭 Quality and Industrial</b> — 12 analyses</summary>
+
+- Variables Control Charts (X-bar/R, X-bar/S, I-MR)
+- Attributes Control Charts (p, np, c, u)
+- CUSUM and EWMA Control Charts
+- Process Capability (Cp, Cpk, Pp, Ppk, Cpm)
+- Gage R&R Study (Crossed)
+- Attribute Agreement Analysis
+- Pareto Analysis
+- Acceptance Sampling (Attributes)
+- Weibull Reliability Analysis
+- Multi-Vari Chart
+- Two-Level Factorial Design
+- Taguchi Design
+
+</details>
+
+<details>
+<summary><b>🗺 Map Tab</b> — spatial methods</summary>
 
 - **KDE** density map (heatmap)
 - **Hexbin** density (scalable to 50K+ points)
@@ -390,10 +596,12 @@ t(118) = 2.45, p = .016, d = 0.45 (small)
 </details>
 
 <details>
-<summary><b>📅 Time Series</b> — 2 analyses</summary>
+<summary><b>🆕 Added in v3.0.0</b> — quality and validation release</summary>
 
-- Stationarity tests (ADF, KPSS)
-- Trend & seasonal decomposition
+- New **Quality and Industrial** category with 12 analyses: variables and attributes control charts, CUSUM and EWMA charts, process capability, crossed Gage R&R, attribute agreement, Pareto analysis, attribute acceptance sampling, Weibull reliability, multi-vari chart, two-level factorial design (including fractional and Plackett-Burman) and Taguchi design
+- New spatial analyses: global Moran's I and SAC (spatial lag + error); new **Compute Variable** (formula-based numeric columns, stored and re-run with scripts); sample data button for every analysis
+- One number format everywhere: decimal point in every language, comma as thousands separator (files with decimal commas are still read)
+- Existing analyses were re-examined through an extensive validation series; the results of some analyses may differ from the previous version (listed under a separate heading in the changelog)
 
 </details>
 
@@ -662,7 +870,7 @@ For bug reports, feature requests, or translation contributions:
 
 <div align="center">
 
-**MerQur v2.9.1** · 170 Analyses · 7 Map Methods · 21 Categories · Spatial Modeling · APA 7 Reports
+**MerQur v3.0.0** · 184 Analyses · 7 Map Methods · 22 Categories · Spatial Modeling · APA 7 Reports
 
 *With MerQur, your academic research stays one step ahead.*
 
