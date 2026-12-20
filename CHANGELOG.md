@@ -6,6 +6,75 @@
 
 ---
 
+## [3.0.0] — Aralık 2026 · **Kalite ve Doğrulama Sürümü**
+
+> "Çalışmadan, yorulmadan, üretmeden rahat yaşamak isteyen toplumlar; önce haysiyetlerini sonra hürriyetlerini ve daha sonra da istiklal ve istikballerini kaybetmeye mahkûmdurlar."
+> — Mustafa Kemal Atatürk
+
+> "Las sociedades que quieren vivir cómodamente sin trabajar, sin cansarse y sin producir están condenadas a perder primero su dignidad, luego su libertad y después su independencia y su porvenir."
+> — Mustafa Kemal Atatürk
+
+MerQur 3.0.0 "Kalite ve Endüstri" kategorisini, iki yeni mekânsal analizi ve formülle değişken hesaplamayı ekler; tüm sayılar her dilde ondalık nokta ile yazılır. Mevcut analizler, kapsamlı bir doğrulama serisinde yaygın başvuru yazılımlarının ve literatürdeki tanımların sonuçlarıyla karşılaştırılarak yeniden denetlendi; tanımsız değer, küçük örneklem ve uç veri davranışları düzeltildi. Mevcut bazı analizlerde sonuçlar farklı olabilir, ayrıntı aşağıda.
+
+### Yeni analizler ve özellikler
+
+- **Kalite ve Endüstri kategorisi (12 analiz):** Değişken kontrol kartları (X̄-R, X̄-S, I-MR), nitelik kontrol kartları (p, np, c, u), CUSUM ve EWMA kartları, süreç yeterliliği (Cp, Cpk, Pp, Ppk, Cpm), çaprazlanmış Gage R&R, öznitelik uyum analizi, Pareto çözümlemesi, nitelik kabul örneklemesi, Weibull güvenilirlik analizi, multi-vari grafiği, iki düzeyli faktöriyel tasarım (kesirli ve Plackett-Burman dahil) ve Taguchi tasarımı (dik diziler, sinyal/gürültü analizi). Türkçe kart sınırları ÜKS/AKS (kontrol sınırları) olarak yazılır; ÜSL/ASL tolerans sınırlarını gösterir.
+- **Küresel Moran I ve SAC (uzaysal gecikme + hata):** Mekânsal otokorelasyon için değişken başına I, beklenen değer, z ve p (isteğe bağlı permütasyon p'si) ile Moran saçılım grafiği; SAC modeli aynı komşuluk ve ağırlık seçenekleriyle.
+- **Değişken Hesapla:** Formülle yeni sayısal sütun üretir. Formül veri dönüşümleriyle birlikte saklanır; betik (.mqs) yeniden çalıştırıldığında aynı motorla yeniden hesaplanır, geri al/yinele ile uyumludur.
+- **Örnek veri:** Analiz başlığındaki düğme, seçili analiz için bilim alanına göre düzenlenmiş hazır örnek veri kümesini yükler. Katalog 184 analizin tamamını kapsar; "Genel" alanı Başvuru Kitabı örneklerini, ayrı bir alt menü doğrulama senaryolarını içerir; özel örnek klasörü seçilebilir.
+- **Analiz sayısı:** 22 kategoride 184 analiz (14 yeni analiz).
+- **Tek sayı biçimi:** Sonuç metni, grafik, tablo, satır sayısı ve sayı kutularında ondalık ayraç her dilde noktadır; binlik ayraç virgüldür (1,234.5). Yüzde işaretinin konumu dile göre kalır (%33.3 / 33.3%). Virgüllü ondalık içeren veri dosyaları eskisi gibi okunur.
+- **Tam duyarlıklı dışa aktarım:** Kart kaydetme ve toplu betik çıktılarında değerlerin tam duyarlıklı JSON ve CSV kaydı; veri özeti (SHA-256), n, güven düzeyi, alternatif ve çalıştırma kimliği ile birlikte. Toplu çıktılar program sürümünü taşır.
+- **Karar ve tanımsız değer gösterimi:** Test sonuçları "reddedilir", "reddedilemez" ve "karar verilemez" olarak ayrılır; x/0 sınır değeri ±∞, 0/0 tanımsızdır ve tanımsız p için karar cümlesi yazılmaz.
+- **Düzey sırası:** Kategorik düzeyler tanımlı sıraya, yoksa sayısal/doğal sıraya, yoksa alfabetik sıraya göre dizilir ve uygulanan kural çıktıya yazılır. İsteğe bağlı "sıra sözcüklerini tanı" ayarı (varsayılan kapalı) sıralı sözcük dizilerini (ör. düşük-orta-yüksek) tanır. Eski sürümde kaydedilmiş betik adımlarında sıra farkı varsa uyarı verilir.
+- **Yeni seçenekler:** ADF ve Phillips-Perron için MacKinnon (1996) p yöntemi ve ADF etkin örneklemi; otomatik ARIMA'da seçim ölçütü (AICc, AIC, BIC); korelasyonda ikinci küme (WITH) ve p düzeltme ailesi; Spearman kesin p (AS 89); doğrusal regresyonda QR sıra toleransı; negatif binom GLM'de gözlenen Hessian kovaryansı; GWR Monte Carlo bant genişliği tasarımı; metrik olmayan MDS'te bağ seçeneği; Cox'ta referans düzey ve L matrisi kontrastı; doğrusal karma modelde artık sd, profil GA ve model karşılaştırma; iki yönlü ANOVA ve karma ANOVA'da Tukey-Kramer; Kruskal-Wallis sonrası düzeltmesiz Dunn ve harf gösterimi; Tukey çiftlerinde RMSE tabanlı d; CFA'da ortalama yapısı ve değiştirme indisleri; yaş standardizasyonunda oran birimi seçeneği ve SMR için "minlike" kesin p.
+
+### Sonucu değişen analizler
+
+Aşağıdaki durumlar dışında sonuçlar 2.9.1 ile aynıdır. Yeni analizler tabloya girmez.
+
+| Analiz | Hangi durumda sonuç değişir | Önce (2.9.1) → sonra (3.0.0) örnek |
+|---|---|---|
+| Üstel düzgünleştirme (ETS) | Seri ortasında eksik değer varsa | Eksik değer tek ise en uzun kesintisiz kesim kullanılırdı (n = 53); şimdi satır atılmaz, durum öngörüyle ilerler, n = 83 (84 gözlemden biri eksik) |
+| Mann-Whitney U | Etki büyüklüğü r (sıra-ikili) | İşaret ters döner: r → −r (r = 2U₁/(n₁n₂) − 1; Hodges-Lehmann kayması ve etki büyüklüğü modülüyle aynı yön) |
+| Wilcoxon işaretli sıra | Süreklilik düzeltmesi açıkken z | z ve p aynı istatistikten: \|z\| 7.8847 (düzeltmesiz) → 7.8831 (düzeltmeli) |
+| Çok yanıtlı değişken çaprazı | İki küme aynı sütunları içeriyorsa; p düzeltmesi | 16 hücre 0 ve "tüm p ≥ 0.05" → gerçek eş-seçim sayıları (köşegen 37, 39, 41, 32); yinelenen çift bir kez sınanır, p düzeltmesi yalnız sınanan hücrelerde |
+| Kısmi korelasyon | Bir değişken kontrol değişkenlerinin doğrusal birleşimiyse | r = nan, yarı kısmi r = 0.0000 → tanımsız (gerekçesiyle) |
+| İki yönlü, karma ve tekrarlı ölçümlü ANOVA | Hata varyansı tam sıfırsa | F = 1e30 gibi kayan nokta gürültüsü, p < .0001 → F = ∞ ya da tanımsız, p tanımsız |
+| Karışıklık matrisi | Pozitif/0 olan LR+, LR− ve DOR | "—" → ∞ (yalnız 0/0 tanımsız kalır) |
+| Yatırım performansı | Sabit referans getirisi | İzleme hatası ve bilgi oranı tanımsız → hesaplanır |
+| Portföy optimizasyonu | Sabit getirili varlık varsa | Özet yok → eşit ağırlıklı portföy özeti |
+| Riske maruz değer ve beklenen kayıp | 3 ile 29 arası getiri | Hata (en az 30 getiri) → sonuç ve küçük örneklem uyarısı |
+| Granger nedensellik | Seri 3 ya da daha az farklı değer alıyorsa | "Sabit seri" hatası → hesaplanır (yalnız standart sapması 0 olan seri durur) |
+| Zamana bağlı Cox | 20 satırdan az veri | Hata → kestirim |
+| Doğrulayıcı faktör analizi, uzaysal SAR ve SEM, düzenlileştirilmiş regresyon | n < 30 (CFA) ya da n < 20 (SAR/SEM, LASSO) | Hata → kestirim ve küçük örneklem uyarısı (CFA'da n ≤ gösterge sayısı ise açık ileti) |
+| Meta-analiz | Egger, Begg ya da trim-and-fill tanımsız çıkan veri | Ana model ve meta-regresyon engelleniyordu → ana sonuç verilir, tanımsız test belirtilir |
+| Lojistik ve çok sınıflı lojistik | Tam eşdoğrusal öngörücü; ayrışmış ya da ıraksamış kestirim | Hata ya da sınıflama çıktısı → eşdoğrusal öngörücü uyarıyla düşer; ayrışmış kestirimden sınıflama ve uyum çıktısı üretilmez |
+| Ayırma analizi (LDA, QDA) | Bırak-birini-dışarıda geçerlemede önsel olasılıkların sınıf sırası farklıysa | Önsel olasılıklar etiketle eşlenir; geçerleme sonuçları değişebilir |
+| Hausman testi (panel) | Kovaryans farkı pozitif tanımlı değilse | p değeri başvuru tanımıyla yazılır (uyarı kalır; test model önerisine katılmaz) |
+| Mann-Whitney, Fisher, CMH, lojistik gibi iki düzeyli karşılaştırmalar | Kategorik düzeyin tanımlı sırası yok ve satır sırası alfabetik sıradan farklıysa | Satır sırasına bağlı yön → düzey sırası kuralına göre sabit yön (satırları karıştırmak sonucu değiştirmez) |
+
+### Düzeltmeler
+
+- **Tanımsız ve sonsuz değerler:** Sabit seride çarpıklık, basıklık ve permütasyon testi, sıfır hata varyanslı tasarımlar, tüm ağırlıkları sıfır olan ki-kare testleri, bilgi taşımayan kesin testler (McNemar, Cochran Q) ve toplamı sıfır olan tablolar için tanımsız değer kuralı uygulanır; kayan nokta gürültüsü sonuç sayılmaz. Tanımsız p için karar cümlesi yazılmaz.
+- **Kendall tau:** Güven aralığının Fieller standart hatasıyla, p değerinin bağsız ve n < 50 veride kesin dağılımla, diğer durumlarda bağ düzeltmeli normal yaklaşımla hesaplandığı çıktıda belirtilir.
+- **Tablo başlığı:** Türkçe sonuç tablolarında standart hata sütunu her yerde "SE" başlığıyla yazılır (z, p, OR gibi tablo simgesi); açıklama cümlelerinde "SH" kalır.
+- **Sonuç metni ve iletiler:** Tanımsız R² "—" yazılır; sonuç kartında n çözümlenen gözlem sayısıdır; kullanıcıya ham hata metni yerine gerekçe ve çevrilmiş ileti gösterilir (NLS, kısa seri, bellek yetersizliği, tekil tasarım, tek sınıflı yanıt, olay sütununun etkileşimde kullanılması gibi durumlarda).
+- **Panel:** İki yönlü sabit etkilerde zaman etkisine soğurulan değişken "zamanla değişmeyen" yerine eşdoğrusal olarak bildirilir; sıfır artıklı tasarımlarda testler ölçekten bağımsız korunur; kullanılamayan Hausman testi model önerisinde anlamlı değil sayılmaz.
+- **Zaman serisi:** ETS iç eksikli seride model kurulumu çalışır; sabit ya da boşluklu seride ve dejenere ETS uyumlarında açık ileti verilir; ARIMA'da baştaki eksik değerde olabilirlik ve çıkarım koşulları netleştirildi; kısa seride ACF notu ve gerekçeli ileti verilir.
+- **Sağkalım:** Rakip risklerde grup CIF'i seçilen zamanlarda yazılır; az olay uyarısı model kurulduysa "atlandı" demez; Cox'ta zaman ya da olay sütununun etkileşim teriminde kullanılması çevrilmiş hata verir; tanımsız log-rank ve RMST için ileti; sansürsüz grupta gözlenen süre SS satırı.
+- **Anket analizleri:** Ağırlıklı frekans ve alt grup sayım tablolarında eksikli tamsayı kodlu düzeyler "0"/"1" yazılır; toplam için APA satırında güven aralığı binlik ayraçla yazılır; okunan ve kullanılan gözlem sayısı notu.
+- **Çoklu karşılaştırma ve etki büyüklüğü:** Test etiketleri kesilmez; panelin kendi not satırı sahte "satır atlandı" uyarısı üretmez; Bland-Altman'da sabit fark ölçütü tek kurala bağlandı; Mann-Whitney ve etki büyüklüğü modülü aynı işaret kuralını kullanır.
+- **Çoklu aracı yol diyagramı:** Her aracı ayrı kutu olarak çizilir; a_i, b_i ve doğrudan seri yolları gösterilir.
+- **Yanıt yüzeyi:** Katsayı tablosu notu sütun başlığıyla aynıdır (SE); uzun etkileşim adları sütunları kaydırmaz.
+- **Grafikler:** Sabit seride histogramda KDE ve normal eğri çizilmez; Bayes ANOVA eksenlerinde en çok 12 civarı etiket; Taguchi ana etki grafiğinde düzey numaraları ve faktör adı ayrı yazılır.
+- **GWR:** Paralel bant seçimi herhangi bir nedenle başarısız olursa tek süreçte yeniden denenir; iletisiz hata kalmaz.
+- **Toplu seçim:** Kimlik sütunu işaretlenmez.
+- **Güvenilirlik ve kappa:** ICC'de eksik puan nedeniyle çıkarılan denek sayısı uyarıda belirtilir; metin "1" ile sayı 1 etiketleri arasındaki tür uyuşmazlığı çevrilmiş ileti verir.
+- **Yardım ve arayüz ipuçları:** Karar durumları, düzey sırası kuralı, tam duyarlıklı dışa aktarım ve betik sırası uyarısı yardım belgesinde anlatılır; ipucu metinlerindeki sürüm dili kaldırıldı; tüm yeni analizler Türkçe, İngilizce ve İspanyolca ad ve metinlerle gelir.
+
+---
+
 ## [2.9.1] — Kasım 2026 · **Kararlı Sürüm**
 
 > "Çalışmadan, yorulmadan, üretmeden rahat yaşamak isteyen toplumlar; önce haysiyetlerini sonra hürriyetlerini ve daha sonra da istiklal ve istikballerini kaybetmeye mahkûmdurlar."
