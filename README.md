@@ -17,7 +17,7 @@
 
 ---
 
-![Version](https://img.shields.io/badge/version-3.0.0-7C3AED?style=flat-square)
+![Version](https://img.shields.io/badge/version-3.1.0-7C3AED?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=flat-square)
 ![Languages](https://img.shields.io/badge/i18n-TR%20%7C%20EN%20%7C%20ES-success?style=flat-square)
 ![Analyses](https://img.shields.io/badge/analyses-184%20%2B%207%20map-7C3AED?style=flat-square)
@@ -209,17 +209,17 @@ SHA-256** of every file, so each comparison can be reproduced from the original 
 
 > Pre-built binaries — no Python installation required.
 
-**Latest release: v3.0.0** — see the
-[release notes](https://github.com/omerorucu/merqur/releases/tag/v3.0.0) and the
+**Latest release: v3.1.0** — see the
+[release notes](https://github.com/omerorucu/merqur/releases/tag/v3.1.0) and the
 full changelog in [English](CHANGELOG.en.md) or [Turkish](CHANGELOG.md).
 
 | Platform | Installer | Notes |
 |---|---|---|
-| 🪟 **Windows 10/11** | [`MerQur-3.0.0-windows-x64-Setup.exe`](https://github.com/omerorucu/merqur/releases/download/v3.0.0/MerQur-3.0.0-windows-x64-Setup.exe) · 365 MB | Code-signed · run the installer |
-| 🪟 **Windows portable** | [`MerQur-3.0.0-windows-x64-portable.zip`](https://github.com/omerorucu/merqur/releases/download/v3.0.0/MerQur-3.0.0-windows-x64-portable.zip) · 561 MB | Extract & run `MerQur.exe` |
-| 🍎 **macOS (Apple Silicon)** | [`MerQur-3.0.0-macos.dmg`](https://github.com/omerorucu/merqur/releases/download/v3.0.0/MerQur-3.0.0-macos.dmg) · 633 MB | Notarized by Apple · macOS 12.3 or later · open the DMG and drag MerQur to Applications |
-| 🍎 **macOS (Intel)** | [`MerQur-3.0.0-macos-intel.dmg`](https://github.com/omerorucu/merqur/releases/download/v3.0.0/MerQur-3.0.0-macos-intel.dmg) · 687 MB | Notarized by Apple · macOS 12 or later · for Intel Macs; the row above is for Apple Silicon |
-| 🐧 **Linux** | [`MerQur-3.0.0-linux-x86_64.AppImage`](https://github.com/omerorucu/merqur/releases/download/v3.0.0/MerQur-3.0.0-linux-x86_64.AppImage) · 959 MB | `chmod +x` & run |
+| 🪟 **Windows 10/11** | [`MerQur-3.1.0-windows-x64-Setup.exe`](https://github.com/omerorucu/merqur/releases/download/v3.1.0/MerQur-3.1.0-windows-x64-Setup.exe) · 365 MB | Code-signed · run the installer |
+| 🪟 **Windows portable** | [`MerQur-3.1.0-windows-x64-portable.zip`](https://github.com/omerorucu/merqur/releases/download/v3.1.0/MerQur-3.1.0-windows-x64-portable.zip) · 561 MB | Extract & run `MerQur.exe` |
+| 🍎 **macOS (Apple Silicon)** | [`MerQur-3.1.0-macos.dmg`](https://github.com/omerorucu/merqur/releases/download/v3.1.0/MerQur-3.1.0-macos.dmg) · 632 MB | Notarized by Apple · macOS 12.3 or later · open the DMG and drag MerQur to Applications |
+| 🍎 **macOS (Intel)** | [`MerQur-3.1.0-macos-intel.dmg`](https://github.com/omerorucu/merqur/releases/download/v3.1.0/MerQur-3.1.0-macos-intel.dmg) · 690 MB | Notarized by Apple · macOS 12 or later · for Intel Macs; the row above is for Apple Silicon |
+| 🐧 **Linux** | [`MerQur-3.1.0-linux-x86_64.AppImage`](https://github.com/omerorucu/merqur/releases/download/v3.1.0/MerQur-3.1.0-linux-x86_64.AppImage) · 966 MB | `chmod +x` & run |
 
 **Linux notes** — the AppImage is built on Ubuntu 22.04 and runs on 64-bit distributions with glibc 2.35
 or later (Ubuntu 22.04+, Debian 12+, Linux Mint 21+, Fedora 36+). If it does not start:
@@ -596,7 +596,17 @@ t(118) = 2.45, p = .016, d = 0.45 (small)
 </details>
 
 <details>
-<summary><b>🆕 Added in v3.0.0</b> — quality and validation release</summary>
+<summary><b>🆕 Added in v3.1.0</b> — data selection and accuracy release</summary>
+
+- Case selection (filter), general data weighting that also accepts fractional weights, split-by-group, and a measurement level (nominal, ordinal, scale) for each column
+- Findings of the validation sweeps made after 3.0.0 were fixed in one release: numbers that came out wrong or incomplete were corrected, and edge cases now give explicit warnings instead of misleading results
+- Stepwise selection follows the marginality rule (an interaction does not enter before its main effects); probit standard errors come from the expected information
+- The results of some analyses may differ from the previous version (listed under a separate heading in the changelog)
+
+</details>
+
+<details>
+<summary><b>✅ Updated in v3.0.0</b> — quality and validation release</summary>
 
 - New **Quality and Industrial** category with 12 analyses: variables and attributes control charts, CUSUM and EWMA charts, process capability, crossed Gage R&R, attribute agreement, Pareto analysis, attribute acceptance sampling, Weibull reliability, multi-vari chart, two-level factorial design (including fractional and Plackett-Burman) and Taguchi design
 - New spatial analyses: global Moran's I and SAC (spatial lag + error); new **Compute Variable** (formula-based numeric columns, stored and re-run with scripts); sample data button for every analysis
@@ -870,7 +880,7 @@ For bug reports, feature requests, or translation contributions:
 
 <div align="center">
 
-**MerQur v3.0.0** · 184 Analyses · 7 Map Methods · 22 Categories · Spatial Modeling · APA 7 Reports
+**MerQur v3.1.0** · 184 Analyses · 7 Map Methods · 22 Categories · Spatial Modeling · APA 7 Reports
 
 *With MerQur, your academic research stays one step ahead.*
 
