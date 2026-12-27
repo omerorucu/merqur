@@ -6,6 +6,151 @@
 
 ---
 
+## [3.1.0] — December 2026 · **Data Selection and Accuracy Release**
+
+> "Societies that wish to live in comfort without working, without tiring and without producing are doomed to lose first their dignity, then their freedom, and finally their independence and their future."
+> — Mustafa Kemal Atatürk
+
+> "Las sociedades que quieren vivir cómodamente sin trabajar, sin cansarse y sin producir están condenadas a perder primero su dignidad, luego su libertad y después su independencia y su porvenir."
+> — Mustafa Kemal Atatürk
+
+MerQur 3.1.0 collects the findings of the validation sweeps made after 3.0.0 in a single release: numbers that came out wrong or incomplete were corrected, edge cases now give explicit, translated warnings and messages, and convergence criteria were tightened. New in this release are case selection (filter), general data weighting and split-by-group; many analyses also gained small options. Cases where results change are listed in the table below.
+
+### Analyses whose results change
+
+Except for the cases below, results are identical to 3.0.0. New options (off by default) are not listed.
+
+| Analysis | When the result changes | Before (3.0.0) → after (3.1.0) example | Rationale |
+|---|---|---|---|
+| Linear regression | Exact fit (residual variance ≈ 0) | t ≈ 1e15, p = 0, F ≈ 1e31 → t, p, F and F-p shown as "—" (undefined); coefficients and R² unchanged | With zero residuals the test statistic is undefined; definition used by common reference software |
+| Trend and cointegration | Exactly fitting residual | ADF numerical noise → undefined | Same rationale |
+| Descriptive statistics | Data with sd < 3e-6 | Skewness and kurtosis 0 → true G1 and G2 | Center and scale first; bias-adjusted definition used by reference software |
+| Pearson correlation | Data shifted by 1e12 | Relative error of r ≈ 6e-7 → < 1e-9 | Two-pass computation that centers first |
+| Response surface | Ill-conditioned raw design | SE(Intercept) 4.6e5, SE(b) nan and 192.7 → 1.570e6, 441.4, 626.0 | Covariance computed from the QR decomposition; matches a 60-digit reference computation |
+| Two-way fixed-effects panel | Disconnected panel (two separate blocks, N = 24) | df = N − n_u − n_t + 1 − k → N − rank(FE) − k | Linear model df definition of reference software; unchanged for connected, balanced panels |
+| Median and quantile regression | Non-unique optimal solution set | Slope depended on row order → independent of row order (example: 3.5, −0.667); check loss unchanged | The midpoint of the solution set is reported and noted |
+| Regularized GLM | Text-labeled two-level target | Rows dropped or error → runs, event = second level | Level-order rule of reference software |
+| Multiple-response crosstab (MR × categorical, MR × MR) | Binary set with missing cells | Missing counted as "not selected" (χ² 14.82) → complete cases by default (χ² 11.24); "count as zero" option | Multiple-response test of reference software; test base and n are printed |
+| ANCOVA Type I | Model with covariates | Term order factor first → covariate first (example: F = 2.207, p = 0.1468) | The label says "covariate first"; sequential SS definition |
+| Binary outcome (event code) | Numeric code {1, 3} or {1, 5} | Event = smaller code → larger code (with warning) | Generalization of the 0/1 logic; {0, 1}, {1, 2} and text labels unchanged |
+| ROC and classification | n < 10 | Rejected → runs (with warning) | Lower limit is n ≥ 3 |
+| LR+ and LR− | Single reference class | ∞ → undefined (NaN) | The ratio is undefined when specificity is undefined |
+| Cochran Q | Monte Carlo or exact p selected | p_value was asymptotic → p of the selected method | Consistency with the selected method |
+| Crosstab | Marginal total percentage | Sum of rounded cells → from raw counts | Computed from raw counts |
+| Survey domain | Domain value "1" on a numeric column | Did not match ("1.0" worked) → matches | Value resolved by column type |
+| Age standardization | Group with zero events | Rate ratio undefined → 0 (CI and p NaN, warning) | A rate ratio with a nonzero denominator is reported |
+| Table 1 and minimization | Numeric-coded levels | Level order 1, 10, 2 → 1, 2, 10 | Natural level order |
+| Descriptive and one-way ANOVA table sheet (export) | Full-precision export | Rounded text → full-precision value (0 ULP); screen unchanged | The table sheet carries the same values as the full-precision export |
+| GAM | Default smoothing | Fixed λ = 0.6 (or GCV) → REML (sin(x) + noise, n = 150: λ 0.6 → 0.1651, edf 5.832 → 6.875) | Default of reference software; fixed λ remains selectable. The log λ range was widened from [−12, 20] to [−16, 24] |
+| DBSCAN | eps ≤ 0.011 | Silently treated as "automatic" → separate automatic checkbox | A small eps belongs to the user |
+| Poisson and negative binomial GLM, Varimax, Cox (Efron), probability models (probit, logit, tobit) | Convergence criterion | Relative change of about 1e-6 to 1e-7 (tolerance 1e-8 → 1e-12; Cox step 0.95 → 1.0) | Agreement with the strict criterion of reference software |
+| SAC (spatial lag + error) | Near-exact fit | Rejected below 1e-12·TSS → 1e-20·TSS; returns a result | Gate relaxed |
+| Global Moran's I | Near-constant series | Finite z and p from a rounding residual → undefined | Relative tolerance |
+| Cox (frailty and marginal) | Single covariate that stays constant | Error → term set to NA, continues with a warning (if other covariates exist) | Reference software sets the term to NA and continues |
+| Nested LMM | n < 30; multiple-comparison direction | Error → warning; pairwise difference direction alphabetical → natural order (same as EMM block) | Consistency |
+| Multinomial logistic | Null-model log-likelihood is 0 | Pseudo-R² 0.0 → undefined | An undefined value is not printed as zero |
+| Confirmatory factor analysis | n < 200 | Single start → multiple starts, best-likelihood solution | Avoids local solutions |
+| PCA and Bartlett | Singular correlation matrix | Stopped with an error; spurious χ² = 31890.8 → eigenvalues + warning; Bartlett and KMO NaN | Undefined values are not made up |
+| CART cross-validation | cp = 0 with NaN fold | "nan (±nan)" → mean of valid folds + warning; label prints the real fold design (5-fold × 10 repeats instead of "50-fold") | The label states the real design |
+| Granger and Toda-Yamamoto | Missing value inside the series or months without rows | Error or collapsed lags → calendar-window result (example: N = 76, F = 16.3855, p = 1.41e-06); duplicate rows in a two-variable system are skipped | Missing-observation definition of reference software |
+| ARIMA and ETS | Months without rows | AR(1) biased toward 0 on the compressed series → calendar grid (example: φ = 0.6861, logL = −150.4045) | A missing period counts as a missing observation |
+| ARIMA (maximum likelihood) | Flat likelihood surface | Example: ma.L1 0.248643 → 0.248535 (reference 0.248557); shift of about 1e-4 | BFGS plus a tight final polish |
+| Unit root (ADF) | Critical values | Asymptotic (−2.86 etc.) → finite-sample response surface (T = 100: −3.4975 / −2.8909 / −2.5824) | Finite-sample critical values |
+| Time series ADF and Phillips-Perron | Default p-value | Asymptotic approximate surface → MacKinnon (1996) finite-sample distribution (constant, τ = −2.90, T = 24: p 0.0453 → 0.0601) | The p-value gives the same decision as the printed finite-sample critical values; the type I error in small samples comes down to the nominal level |
+| Spillover (GFEVD) | Bootstrap confidence interval | Raw percentile → bias-corrected percentile (point estimate stays inside the interval) | Method note in the output |
+| Risk, performance and portfolio | Total loss (R = −1) | Rejected → accepted (only R < −1 is rejected) | A −100% return is valid |
+| ACF | n = 3 | Rejected → r(1) = −0.5, r(2) = 0 (CI and Ljung-Box off) | Point estimates for 2 ≤ n < 10 |
+| Weibull reliability | 2 failures | "At least 3 failures" error → estimate (μ = 5.37554187, σ = 1.18652658) | Reference software estimates with 2 failures |
+| Data loading (csv) | First 50 KB pure ASCII then UTF-8 bytes; pure ASCII file | Error or numeric column read as text (detected as "utf-7") → read correctly | UTF-8 and ASCII are tried on the whole file first |
+| Script replay | Table hash equal, text numbers different | "Same" → "different" | Table and text numbers are compared together |
+| Numeric columns read from variable lists (unit root, Granger, GARCH, robust regression, inequality, trend, Oaxaca) | Text cells with thousands separators or comma decimals | Cells such as "3.601,31" were dropped → read as numbers (inequality example n 597 → 600, GARCH 367 → 400); the conversion is noted in the output | Shared number rule: decimal point, thousands comma |
+| Data loading (csv, xlsx text cells) | Ambiguous cells such as "1,234" | Decimal 1.234 → thousands 1234; if the file has an explicit comma decimal ("0,5") the cell is read as a decimal; "1,234.5" is now a number | Same rule; a note is written to the load log |
+| k-means (Gap statistic) | Choosing the number of clusters | Starts 10 → 25 | Lower chance of a local solution |
+| Descriptive statistics | A single observation (e.g. after a filter) | Mean, median, minimum, maximum "—" → values are printed; SD, variance and confidence interval stay undefined | Location measures are defined for one observation |
+| Goodness of fit | Fractional weights | N in the APA line and interpretation was truncated (41.804 → 41) → rounded (42) | Same display as the chi-square test of independence |
+| Conditional logit example data | 9 example files | Complete separation (β, SE, p NaN) → no separation (e.g. duration_month β = −0.55) | The choice outcome of the example data was regenerated |
+| Probit regression | Binary probit model (any data) | SE 0.852593, 0.081582, 0.161123 → 0.829913, 0.079498, 0.163220; z, p, confidence intervals, marginal-effect SEs and ED/LD limits follow; coefficients and log likelihood unchanged | Standard errors come from the expected (Fisher) information matrix, the reference definition for generalized linear models. Small differences are expected against software that uses the observed information |
+| Linear regression | No-intercept model with a categorical predictor | The first factor's reference level was dropped (f[b] 1.4809, f[c] −0.9029, F(3, 87) = 1139.23) → all levels (f[a] 2.1843, f[b] 3.3151, f[c] 0.9728, F(4, 86) = 977.88) | Without an intercept the first factor is coded with all of its levels, as in the design matrix of reference software |
+| Linear and logistic regression, gamma / inverse Gaussian / Tweedie GLM | Categorical interaction without its main effect (e.g. y ~ z + f:x with x absent; f:g) or a three-way "a*b*c" | f:x gave slopes for the non-reference levels only → one slope per level (R² 0.3750 → 0.6224, F(3, 86) = 17.20 → F(4, 85) = 35.03); "a*b*c" now also includes the two-way interactions | A factor is coded with all of its levels when the term left after removing it is not in the model, as in the design matrix of reference software |
+| Linear and logistic regression (stepwise selection, blocks) | Forward, backward or stepwise selection in a model with interactions; in logistic regression, a design where an intermediate model or block leaves an interaction without its main effect | An interaction could be selected before its main effects, and a main effect could be removed while its interaction stayed in the model → the selection path and the final model may change; in logistic regression the intermediate step statistics and the block −2LL, χ² and df use each model's own coding | Candidates follow the marginality rule and each candidate model is refitted with its own design matrix, as in reference software |
+
+### New features
+
+- Measurement level (nominal, ordinal, scale) in the column header menu; the level order of ordinal text columns is used by the analyses that need ordered categories and is saved in the project.
+- Numbers with a space as thousands separator (including non-breaking and narrow non-breaking spaces, "1 234,5") are read as numbers when the whole column is consistent.
+- **Case selection (filter):** "Select Cases" on the Data tab: a condition written with the Compute Variable engine, a row range, or a seeded random sample (percent or n). Rows are not deleted; unselected rows appear dimmed in the table; rows whose condition is NA stay out. The active filter is shown in the status bar and at the top of every output, and works with the project file, scripts (.mqs) and undo. The Map tab applies the filter too. The general weight is applied in the map methods that have a defined weighted form; split by group is not applied to maps, and the results window says so.
+- **General data weight:** A weight column is marked from the column header. Descriptive statistics, frequencies, crosstabs and chi-square, t-tests, one-way and two-way ANOVA, correlation, linear regression, logistic, probit, count (Poisson and negative binomial), ordinal and multinomial logistic regression, and Cronbach's alpha are supported; the result equals repeating each row as many times as its weight. Rows with a missing, negative or zero weight are removed and their number is printed; an analysis that does not support weights stops with an explicit message. Integer weights are handled in all of these analyses. Fractional weights are handled in descriptive statistics, t-tests, one-way and two-way ANOVA, Pearson correlation, Cronbach's alpha, linear regression, the logistic, probit, count, ordinal and multinomial models, crosstab, chi-square and goodness of fit, with a warning in the output; Spearman and Kendall give a reasoned message for fractional weights. With integer weights the whole output, including post hoc tests, plots, bootstrap, skewness and kurtosis, is the same as for the replicated data (the bootstrap samples from the data expanded by the weights). With fractional weights post hoc comparisons come from the weighted linear model (Tukey HSD, Bonferroni, Šidák, Scheffé, LSD; Dunnett in the one-way analysis); Games-Howell, Tamhane T2, Dunnett T3, Duncan, SNK, REGWQ, GT2 and Gabriel have no weighted form and give a reasoned message. Plots are weighted (a Q-Q plot is not drawn because it is undefined for weighted observations; the two-way ANOVA residual Q-Q plot uses √w·residual). Skewness and kurtosis come from weighted moments with the sum of weights as the sample size. The bootstrap resamples rows with probability proportional to the weight, as many times as there are rows; the same seed gives the same result and a percentile interval is given (no BCa). With fractional weights effect sizes, contrasts and estimated marginal means come from the weighted linear model; t-tests (equal and unequal variances, one-sided, equivalence, bootstrap) use weighted means and variances; percentiles come from the cumulative weights and robust measures (MAD, IQR, Huber M) from weighted quantiles and iterative reweighting; the multi-variable summary reports the same columns with weights. With automatic variance selection the independent-samples t-test uses the Welch test. The following are not computed, with the reason stated, because they have no defined weighted form: normality and homogeneity-of-variance tests, Welch and Brown-Forsythe ANOVA, the Welch contrast, trimmed and Winsorized means, Friedman χ² and Cochran Q. On maps, density (KDE), hexagon counts, DBSCAN and hot spot analysis with hexagon aggregation apply the general weight; Moran's I and Gi* on point values, kriging and point pattern analysis do not apply it and state the reason. With fractional weights cross-validation bandwidth selection, HDBSCAN and OPTICS give a reasoned message. In the logistic, probit, count, ordinal and multinomial models, fractional weights are prior weights of the likelihood: the log-likelihood is Σw·ℓ, standard errors are model based, and BIC and degrees of freedom use the number of rows; probit standard errors come from the expected information, and AIC for the logistic model uses the weighted log-likelihood. A warning is written when the weighted numbers of successes are not integers. The Hosmer-Lemeshow and Vuong tests are not computed, with the reason stated. Linear regression with weight estimation or without an intercept can be combined with variable selection, blocks, all-subsets, zero-order, partial and part correlations and influence diagnostics; with weight estimation the power is estimated once with all candidate predictors.
+- **Split by group:** The analysis is run separately for each level of the chosen column; the order is filter, split, weight. Empty groups are skipped and reported; the card title shows the group.
+- **Missing-value codes:** User-defined missing-value codes (99, −9) from the column context menu; coded cells are shown in orange.
+- **Coordinates and map data:** Projected coordinates are detected and EPSG candidates are offered; a column can be marked as latitude, longitude, X or Y; GeoPackage and GeoJSON open as tables (a layer is chosen if there are several; centroid is optional).
+- **Word output:** A result card can be saved as .docx.
+- **Compute Variable:** mod, %, %%, sin, cos, tan (radians) and column statistics (col_mean, col_sd, col_min, col_max).
+- **Level pickers:** event, reference-level and order fields are chosen from the levels in the column instead of free text.
+- **Imputed-value flag:** imputation can add an optional `<name>_imputed` column showing which cells were imputed.
+- **New check warnings:** The Chow break test warns when residuals show significant first-order autocorrelation (Breusch-Godfrey). Confirmatory factor analysis warns when extra starting values (n ≤ 50 or an improper solution) reach a lower minimum of the fit function. Metric multidimensional scaling is checked against 10 random starts and warns when a lower Stress-1 exists. k-means results note that z-standardization gives every variable equal weight. Default results do not change.
+- **Other new options:** convergence tolerance in exploratory factor analysis; tolerance, maximum evaluations, method, multiple starts and seed in nonlinear regression; centering and scaling of polynomial terms in linear regression (off by default); fixed parameters in GARCH and ARIMA; conditional-SSE start in ETS.
+
+### Wrong-number corrections
+
+- Conditional process with two moderators: in the difference between conditional indirect effects, the other moderator was silently set to 0 when Z1; Z2 were not given; it is now held at its mean and printed together with the values compared.
+- User findings: in linear regression with a constant target, AIC, BIC and AICc show "—" (not rounding-noise values); in logistic regression with complete separation or no convergence, McFadden R², LR χ², p, AIC and BIC are undefined in the summary header; in a no-intercept model R² is labeled "uncentered" in the APA line, credentials and header, with a warning; z-score, min-max, robust scaling, Box-Cox and Yeo-Johnson on a column with zero spread give a translated warning instead of an empty column; when a script step fails because its data is not linked to a file, the reason goes to the log and saving warns; with 0% data loss the dialog is titled "Small Sample Warning".
+- Descriptive skewness and kurtosis, the Pearson matrix, response-surface SE, two-way panel df, ANCOVA Type I order, the multiple-response crosstab base, and undefined t, p, F in exactly fitting regression (cases in the table).
+- Confusion-matrix and mediation results are stored at full precision; descriptive Min and Max are printed with at least 4 decimals; the ANOVA residual SD is available in the result object.
+- For binary outcomes with codes {1, 3} and {1, 5} the event is the larger code.
+- The crosstab marginal percentage, the Cochran Q p value and survey domain matching were corrected.
+- A continuity-corrected Wilson confidence interval option was added to the confusion matrix; the rate ratio is reported when one group has zero events.
+- Empty calendar months are handled consistently in Granger, Toda-Yamamoto, ARIMA, ETS, VAR and cointegration.
+- In the nested LMM the direction of pairwise differences matches the EMM block; the GFEVD interval contains the point estimate.
+
+### Warnings and messages
+
+- Infinite values in the data (±inf, e.g. the logarithm of zero) are now treated as missing in analyses, and the result text states how many there are in which column. Descriptive statistics raised an error on such a column.
+- When a p value or confidence interval cannot be computed (NaN), decision lines no longer say "not significant", "H0 not rejected" or "assumption met"; they show "—" or "no decision" (mediation, meta-analysis, survival, mixed models, causality, panel unit root, time series, assumption lines, GWR and others).
+- In linear regression a special warning appears when the column dropped by the QR tolerance is near the limit (residual ratio between 1e-10 and the tolerance); a digit-loss warning appears when the estimated number of reliable digits falls below 8.5; the condition number of the raw design is also printed.
+- In nonlinear regression a warning appears when the Hessian is not positive definite after convergence.
+- Warnings are given for MANOVA when the error SSCP rank is below the number of dependent variables, for split-plot designs when a variance component is on the boundary, for probit with zero controls, for KNN with a class whose F1 is undefined, for constant covariates in multinomial logistic and Cox models, for invalid bootstrap samples in mediation, and for competing bands with an AICc difference below 2 in GWR.
+- Paired t, Friedman and Wilcoxon signed-rank report the number of subjects dropped because of missing values; an explicit warning for zero-variance covariates in relative risk; an expected-count < 5 warning for Hosmer-Lemeshow.
+- Unsourced thresholds (Oaxaca delta, Cornish-Fisher lower limit) are unchanged; a translated warning was added.
+- With 2 failures, Weibull intervals can be very wide; Rasch CML options that do not apply (person estimates) and the method name in Bayes output are now stated explicitly.
+- Edge-case rejections (relative risk, Moran) are translated and explanatory.
+
+### Convergence and precision
+
+- Criteria were tightened for Poisson and negative binomial GLM (tolerance 1e-12), Varimax (1e-12), Cox Efron (step 1.0), Gamma/inverse Gaussian/Tweedie (epsilon field), tobit (analytic-gradient polish) and probit/logit (Newton 1e-12).
+- Final polish for ARIMA and for metric MDS coordinates; the Lasso coefficient path uses the common tolerance (1e-12).
+- Optional multiple starts in nonlinear regression (catches poor local solutions).
+- The GAM log λ range was widened.
+
+### New options
+
+- Regression: panel diagnostic tests (Durbin-Watson, Breusch-Pagan, Pesaran LM and scaled LM); IV: Anderson-Rubin and effective F; panel extras: t(G−1) cluster p value.
+- Time series: strict time mode, ETS conditional SSE, Sortino MAR denominator, VaR/ES backtests, CUSUM reset after alarm.
+- Factor and scale: CFA likelihood with n−1 denominator, Cronbach scale-range field, parallel-analysis B and seed, external partition column in cluster validity, Davies-Bouldin and Dunn indices, KNN tie-break option.
+- Rates and ratios: exact conditional rate-ratio comparison, crude rate table with exact conditional IRR; HC0-HC3 and Type III Wald in relative risk.
+- Models: GAM negative binomial family, a third grouping factor in LMM, df method (Satterthwaite, Kenward-Roger) and REML/ML in crossed LMM, second weight matrix and fixed ρ/λ in SAC, group CIF confidence interval in competing risks, dropping invalid sets in conditional logit.
+- Data and quality: counting missing as a category in Table 1, per-variable "do not impute" and an OR/IRR column in multiple imputation, Cpm form, Weibull event-code selector, attribute agreement for unbalanced designs, "complete parts only" in Gage R&R.
+- Path analysis: parameters defined with `:=` and labels (delta-method SE); multiple X in mediation (checkbox selector); PSM matching order and seed; B and seed in bootstrap regression.
+- Gage R&R: option to estimate the variance components from all the data by REML (restricted maximum likelihood) for unbalanced crossed designs.
+
+### Interface and text
+
+- Variable lists now open empty (item lists such as Cronbach, Likert, IRT, ICC, Cochran Q, content validity, CFA and EFA stay selected).
+- Category icons are distinct (e.g. Multiple Responses, Economics).
+- The μ box in the one-sample t-test has a wider range; seed boxes go up to 2^31−1; the confidence-level box has 2 decimals.
+- In regression the label reads "Breusch-Pagan (robust version)"; column headers in ZPP and mediation tables no longer run together; MS and F are separated in the ANOVA summary; labels are not truncated.
+- KMO interpretation ranges follow a single definition; an APA line in SVM output; "dendrogram" spelling; the multiplier in age standardization is written 100,000 in every language.
+- American spelling throughout the English text; script output file names depend on the language (`script_report.txt` and `results.json` in English and Spanish modes; old names are still read).
+- A CFA factor-name field; the CV label states the real fold design.
+
+### Example data and build
+
+- Example data: complete separation in 9 conditional logit examples was removed; the "non-smoker" label and the missing #23 files were added to the English Medicine examples; the event-study example has 10 events on 10 distinct days; the unit-root example uses "constant and trend"; 19 example files that were missing from the catalog were restored.
+- Version information in the Windows executable; the build fails when a critical package is missing; a smoke-test step for the packaged application in the release gate.
+- The script replay signature checks table and text numbers together; scripts saved with older versions still load.
+- The encoding-detector version was pinned.
+
+---
+
 ## [3.0.0] — December 2026 · **Quality and Validation Release**
 
 > "Societies that wish to live in comfort without working, without tiring and without producing are doomed to lose first their dignity, then their freedom, and finally their independence and their future."
