@@ -6,6 +6,151 @@
 
 ---
 
+## [3.1.0] — Aralık 2026 · **Veri Seçimi ve Doğruluk Sürümü**
+
+> "Çalışmadan, yorulmadan, üretmeden rahat yaşamak isteyen toplumlar; önce haysiyetlerini sonra hürriyetlerini ve daha sonra da istiklal ve istikballerini kaybetmeye mahkûmdurlar."
+> — Mustafa Kemal Atatürk
+
+> "Las sociedades que quieren vivir cómodamente sin trabajar, sin cansarse y sin producir están condenadas a perder primero su dignidad, luego su libertad y después su independencia y su porvenir."
+> — Mustafa Kemal Atatürk
+
+MerQur 3.1.0, 3.0.0 sonrasında yapılan doğrulama taramalarının bulgularını tek sürümde toplar: yanlış ya da eksik çıkan sayılar düzeltildi, sınır durumlarına açık uyarılar ve çevrilmiş iletiler eklendi, yakınsama ölçütleri sıkılaştırıldı. Yeni olarak vaka seçimi (filtre), genel veri ağırlığı ve gruplara bölme eklendi; birçok analize küçük seçenekler geldi. Sonucu değişen durumlar aşağıdaki tabloda gösterilir.
+
+### Sonucu değişen analizler
+
+Aşağıdaki durumlar dışında sonuçlar 3.0.0 ile aynıdır. Yeni seçenekler (varsayılan kapalı) tabloya girmez.
+
+| Analiz | Hangi durumda sonuç değişir | Önce (3.0.0) → sonra (3.1.0) örnek | Gerekçe |
+|---|---|---|---|
+| Doğrusal regresyon | Gözlem tam uyuyorsa (artık varyansı ≈ 0) | t ≈ 1e15, p = 0, F ≈ 1e31 → t, p, F ve F-p "—" (tanımsız); katsayı ve R² aynı | Sıfır artıkta test istatistiği tanımsızdır; yaygın başvuru yazılımlarının tanımı |
+| Eğilim ve eş bütünleşme | Tam uyumlu artık | ADF sayısal gürültü → tanımsız | Aynı gerekçe |
+| Betimsel istatistik | sd < 3e-6 olan veri | Çarpıklık ve basıklık 0 → gerçek G1 ve G2 | Merkezle-ölçekle; başvuru yazılımlarının yanlılığı düzeltilmiş tanımı |
+| Pearson korelasyonu | 1e12 kaydırmalı veri | r'nin göreli hatası ≈ 6e-7 → < 1e-9 | Önce merkezleyen iki geçişli hesap |
+| Yanıt yüzeyi | Kötü koşullu ham tasarım | SE(Kesişim) 4.6e5, SE(b) = nan ve 192.7 → 1.570e6, 441.4, 626.0 | Kovaryans QR ayrışımından hesaplanır, 60 haneli başvuru hesabıyla bire bir |
+| İki yönlü sabit etkili panel | Bağlantısız panel (iki ayrık blok, N = 24) | df = N − n_u − n_t + 1 − k → N − rank(FE) − k | Başvuru yazılımının doğrusal model df tanımı; bağlı ve dengeli panelde değişmez |
+| Medyan ve kantil regresyon | Tekil olmayan en iyi çözüm kümesi | Eğim satır sırasına bağlıydı → sıradan bağımsız (örnekte 3.5, −0.667); kontrol kaybı aynı | Çözüm kümesinin orta noktası raporlanır, notla belirtilir |
+| Düzenlileştirilmiş GLM | Metin etiketli iki düzeyli hedef | Satırlar düşüyor ya da hata → çalışır, olay = ikinci düzey | Başvuru yazılımının düzey sırası kuralı |
+| Çok yanıtlı değişken çaprazı (ÇY × kategorik, ÇY × ÇY) | Eksik hücreli ikili küme | Eksik "seçilmedi" sayılıyordu (χ² 14.82) → tam vaka varsayılan (χ² 11.24); "sıfır say" seçeneği | Başvuru yazılımının çok yanıtlı sınaması; test tabanı ve n çıktıya yazılır |
+| ANCOVA Tip I | Kovaryatlı model | Terim sırası faktör önce → kovaryat önce (örnekte F = 2.207, p = 0.1468) | Etiket "önce kovaryat" der; ardışık SS tanımı |
+| İkili sonuç (olay kodu) | Sayısal kod {1, 3} ya da {1, 5} | Olay küçük kod → büyük kod (uyarılı) | 0/1 mantığının genellemesi; {0, 1}, {1, 2} ve metin etiketleri değişmez |
+| ROC ve sınıflandırma | n < 10 | Reddedilirdi → çalışır (uyarılı) | Alt sınır n ≥ 3 |
+| LR+ ve LR− | Tek referans sınıfı | ∞ → tanımsız (NaN) | Özgüllük tanımsızsa oran tanımsızdır |
+| Cochran Q | Monte Carlo ya da kesin p seçiliyse | p_value asimptotikti → seçilen yöntemin p'si | Seçilen yöntem tutarlılığı |
+| Çapraz tablo | Kenar toplam yüzdesi | Yuvarlanmış hücrelerin toplamı → ham sayıdan | Hesap ham sayıyla yapılır |
+| Anket etki alanı | Sayısal sütunda alan değeri "1" | Eşleşmezdi ("1.0" çalışırdı) → eşleşir | Değer sütun türüne göre çözülür |
+| Yaş standardizasyonu | Sıfır olaylı grup | Oran oranı tanımsız → 0 (güven aralığı ve p NaN, uyarı) | Paydası sıfır olmayan oran yazılır |
+| Tablo 1 ve minimizasyon | Sayısal kodlu düzeyler | Düzey sırası 1, 10, 2 → 1, 2, 10 | Doğal düzey sırası |
+| Doğrusal regresyon dışa aktarımı, betimsel ve tek yönlü ANOVA tablo sayfası | Tam duyarlıklı dışa aktarım | Yuvarlanmış metin → tam duyarlıklı değer (0 ULP); ekran aynı | Tablo sayfası ile tam duyarlıklı dışa aktarım aynı değerleri taşır |
+| GAM | Varsayılan düzgünleştirme | Sabit λ = 0.6 (ya da GCV) → REML (sin(x) + gürültü, n = 150: λ 0.6 → 0.1651, edf 5.832 → 6.875) | Başvuru yazılımının varsayılanı; sabit λ seçilebilir. log λ aralığı [−12, 20] → [−16, 24] genişletildi |
+| DBSCAN | eps ≤ 0.011 | Sessizce "otomatik" sayılırdı → otomatik ayrı onay kutusu | Küçük eps kullanıcıya aittir |
+| Poisson ve negatif binom GLM, Varimax, Cox (Efron), olasılık modelleri (probit, logit, tobit) | Yakınsama ölçütü | Göreli ≈ 1e-6 ile 1e-7 düzeyinde değişim (tolerans 1e-8 → 1e-12; Cox adım 0.95 → 1.0) | Başvuru yazılımının sıkı ölçütüyle uyum |
+| SAC (uzaysal gecikme + hata) | Yakın-tam uyum | 1e-12·TSS altında reddedilirdi → 1e-20·TSS; sonuç verir | Kapı gevşetildi |
+| Küresel Moran I | Sabit benzeri seri | Yuvarlama artığıyla sonlu z ve p → tanımsız | Göreli tolerans |
+| Cox (frailty ve marjinal) | Sabit kalan tek kovaryat | Hata → terim NA, uyarıyla devam (başka kovaryat varsa) | Başvuru yazılımı terimi NA bırakıp sürdürür |
+| İç içe LMM | n < 30; çoklu karşılaştırma yönü | Hata → uyarı; ikili fark yönü alfabetik → doğal sıra (EMM bloğuyla aynı) | Tutarlılık |
+| Çok sınıflı lojistik | Boş modelin log-olabilirliği 0 | Pseudo-R² 0.0 → tanımsız | Tanımsız değer sıfır yazılmaz |
+| Doğrulayıcı faktör analizi | n < 200 | Tek başlangıç → çoklu başlangıç, en yüksek olabilirlikli çözüm | Yerel çözümden kaçınma |
+| PCA ve Bartlett | Tekil korelasyon matrisi | Hata ile durma; uydurma χ² = 31890.8 → özdeğerler + uyarı; Bartlett ve KMO NaN | Tanımsız değer uydurulmaz |
+| CART çapraz doğrulama | cp = 0 ve NaN kat | "nan (±nan)" → geçerli katlardan ortalama + uyarı; etiket gerçek kat düzenini yazar (50-katlı yerine 5-katlı × 10 tekrar) | Etiket gerçek tasarımı yazar |
+| Granger ve Toda-Yamamoto | Seri ortasında eksik değer ya da satırı olmayan ay | Hata ya da sıkışmış gecikme → takvim pencereli sonuç (örnekte N = 76, F = 16.3855, p = 1.41e-06); iki değişkenli sistemde yinelenen satırlar atlanır | Başvuru yazılımının eksik gözlem tanımı |
+| ARIMA ve ETS | Satırı olmayan aylar | Sıkıştırılmış seride AR(1) sıfıra yanlı → takvim ızgarası (örnekte φ = 0.6861, logL = −150.4045) | Eksik dönem eksik gözlem sayılır |
+| ARIMA (en çok olabilirlik) | Düz olabilirlik yüzeyi | Örnekte ma.L1 0.248643 → 0.248535 (başvuru 0.248557); ≈ 1e-4 kayma | BFGS + sıkı son cila |
+| Birim kök (ADF) | Kritik değerler | Asimptotik (−2.86 vb.) → sonlu örneklem tepki yüzeyi (T = 100: −3.4975 / −2.8909 / −2.5824) | Sonlu örneklem kritik değeri |
+| Zaman serisi ADF ve Phillips-Perron | Varsayılan p değeri | Asimptotik yaklaşık yüzey → MacKinnon (1996) sonlu örneklem dağılımı (sabitli, τ = −2.90, T = 24: p 0.0453 → 0.0601) | p, yazdırılan sonlu örneklem kritik değerleriyle aynı kararı verir; küçük örneklemde I. tip hata nominale iner |
+| Yayılım (GFEVD) | Bootstrap güven aralığı | Ham yüzdelik → yanlılık düzeltmeli yüzdelik (nokta tahmin aralığın içinde kalır) | Yöntem notu çıktıda |
+| Risk, performans ve portföy | Toplam kayıp (R = −1) | Reddedilirdi → kabul (yalnız R < −1 reddedilir) | −%100 getiri geçerlidir |
+| ACF | n = 3 | Reddedilirdi → r(1) = −0.5, r(2) = 0 (güven aralığı ve Ljung-Box kapalı) | 2 ≤ n < 10 için nokta tahmini |
+| Weibull güvenilirlik | 2 arıza | "En az 3 arıza" hatası → kestirim (μ = 5.37554187, σ = 1.18652658) | Başvuru yazılımı 2 arızayla kestirir |
+| Veri yükleme (csv) | İlk 50 KB saf ASCII sonra UTF-8 bayt; saf ASCII dosya | Hata ya da sayısal sütun metin ("utf-7" sanılırdı) → doğru okunur | Önce tüm dosyada UTF-8 ve ASCII denenir |
+| Betik yeniden oynatma | Tablo karması eşit, metin sayıları farklı | "Aynı" → "farklı" | Tablo ve metin sayıları birlikte karşılaştırılır |
+| Değişken listesine bağlı sayısal sütunlar (birim kök, Granger, GARCH, sağlam regresyon, eşitsizlik, eğilim, Oaxaca) | Binlik ayırıcılı ya da virgüllü ondalıklı metin hücresi | "3.601,31" gibi hücre düşerdi → sayı okunur (eşitsizlik örneğinde n 597 → 600, GARCH 367 → 400); dönüşüm çıktıya not olarak yazılır | Ortak sayı okuma kuralı: ondalık nokta, binlik virgül |
+| Veri yükleme (csv, xlsx metin hücresi) | "1,234" gibi belirsiz hücre | Ondalık 1.234 → binlik 1234; dosyada açık ondalık virgül ("0,5") varsa ondalık okunur; "1,234.5" artık sayı | Aynı kural; yükleme günlüğüne not düşülür |
+| k-ortalamalar (Gap istatistiği) | Küme sayısı seçimi | Başlangıç sayısı 10 → 25 | Yerel çözüme düşme olasılığı azalır |
+| Betimsel istatistik | Tek gözlem (ör. filtre sonrası) | Ortalama, ortanca, en küçük, en büyük "—" → değer yazılır; sd, varyans ve güven aralığı tanımsız kalır | Konum ölçüleri tek gözlemde tanımlıdır |
+| Uyum iyiliği | Kesirli ağırlık | APA satırında ve yorumda N aşağı kesilirdi (41.804 → 41) → yuvarlanır (42) | Bağımsızlık ki-karesiyle aynı gösterim |
+| Koşullu lojit örnek verileri | 9 örnek dosya | Tam ayrışma (β, SE, p NaN) → ayrışma yok (örn. duration_month β = −0.55) | Örnek verinin seçim sonucu yeniden üretildi |
+| Probit regresyon | İkili probit modeli (her veri) | SH 0.852593, 0.081582, 0.161123 → 0.829913, 0.079498, 0.163220; z, p, güven aralığı, marjinal etki SH ve ED/LD sınırları buna göre değişir; katsayı ve log-olabilirlik aynı | Standart hata beklenen (Fisher) bilgi matrisinden hesaplanır; genelleştirilmiş doğrusal model başvuru tanımı. Gözlenen bilgi kullanan yazılımlarla küçük fark beklenir |
+| Doğrusal regresyon | Sabitsiz model ve kategorik yordayıcı | İlk faktörün referans düzeyi düşüyordu (f[b] 1.4809, f[c] −0.9029, F(3, 87) = 1139.23) → bütün düzeyler (f[a] 2.1843, f[b] 3.3151, f[c] 0.9728, F(4, 86) = 977.88) | Sabit terimi olmayan modelde ilk faktör bütün düzeyleriyle kodlanır; başvuru yazılımlarının tasarım matrisi |
+| Doğrusal ve lojistik regresyon, gamma / ters Gauss / Tweedie GLM | Ana etkisi modelde olmayan kategorik etkileşim (ör. y ~ z + f:x, x yok; f:g) ya da üçlü "a*b*c" | f:x için referans dışı eğimler → her düzeye bir eğim (R² 0.3750 → 0.6224, F(3, 86) = 17.20 → F(4, 85) = 35.03); "a*b*c" artık ikili etkileşimleri de içerir | Bir faktör, çıkarılınca kalan terim modelde yoksa bütün düzeyleriyle kodlanır; başvuru yazılımlarının tasarım matrisi |
+| Doğrusal ve lojistik regresyon (adımsal seçim, bloklar) | Etkileşimli modelde ileri, geri ya da adımsal seçim; lojistikte bir ara modeli ya da bloğu etkileşimi ana etkisiz bırakan tasarım | Etkileşim, ana etkileri modele girmeden seçilebiliyor, ana etki etkileşim modeldeyken çıkarılabiliyordu → seçim yolu ve son model değişebilir; lojistikte ara adım istatistikleri ve blok −2LL, χ², sd o modelin kendi kodlamasıyla hesaplanır | Adaylar marjinallik kuralına uyar ve her aday model kendi tasarım matrisiyle yeniden uydurulur; başvuru yazılımlarının davranışı |
+
+### Yeni özellikler
+
+- Sütun başlığı menüsünde ölçme düzeyi (nominal, sıralı, ölçek); sıralı metin sütunlarının düzey sırası, sıralı kategori isteyen analizlerde kullanılır ve projeye kaydedilir.
+- Boşlukla (bölünmez ve dar bölünmez boşluk dahil) binlik ayrılmış sayılar ("1 234,5") sütun tümüyle tutarlıysa sayı olarak okunur.
+- **Vaka seçimi (filtre):** Veri sekmesinde "Vaka Seç": Değişken Hesapla motoruyla yazılan koşul, satır aralığı ya da tohumlu rastgele örneklem (yüzde ya da n). Satırlar silinmez; seçilmeyenler tabloda soluk görünür; sonucu NA olan satırlar dışarıda kalır. Etkin filtre durum çubuğunda ve her çıktının başında yazılır; proje dosyası, betik (.mqs) ve geri alma ile uyumludur. Harita sekmesi de filtreyi uygular. Genel ağırlık, ağırlıklı biçimi tanımlı harita yöntemlerinde uygulanır; gruplara bölme haritalarda uygulanmaz ve bunlar sonuç penceresinde yazılır.
+- **Genel veri ağırlığı:** Sütun başlığından ağırlık sütunu işaretlenir. Betimsel istatistik, frekans, çapraz tablo ve ki-kare, t-testleri, tek ve iki yönlü ANOVA, korelasyon, doğrusal regresyon, lojistik, probit, sayım (Poisson ve negatif binom), sıralı ve çok kategorili lojistik regresyon ile Cronbach alfa desteklenir; sonuç, satırı ağırlık kadar yinelemekle aynıdır. Ağırlığı eksik, negatif ya da sıfır olan satır çıkarılır ve sayısı yazılır; desteklemeyen analiz açık ileti verir. Tamsayı ağırlık tüm bu analizlerde işlenir. Kesirli ağırlık betimsel istatistik, t-testleri, tek ve iki yönlü ANOVA, Pearson korelasyonu, Cronbach alfa, doğrusal regresyon, lojistik, probit, sayım, sıralı ve çok kategorili modeller, çapraz tablo, ki-kare ve uyum iyiliğinde işlenir ve çıktıya uyarı yazılır; Spearman ve Kendall kesirli ağırlıkta gerekçeli ileti verir. Tamsayı ağırlıkta post hoc, grafik, bootstrap, çarpıklık ve basıklık dâhil bütün çıktı yinelenmiş veriyle aynıdır (bootstrap ağırlık kadar çoğaltılmış veriden örnekler). Kesirli ağırlıkta post hoc ağırlıklı doğrusal modelle hesaplanır (Tukey HSD, Bonferroni, Šidák, Scheffé, LSD; tek yönlü analizde Dunnett); Games-Howell, Tamhane T2, Dunnett T3, Duncan, SNK, REGWQ, GT2 ve Gabriel'in ağırlıklı karşılığı olmadığından gerekçeli ileti yazılır. Grafikler ağırlıklıdır (Q-Q grafiği ağırlıklı gözlem için tanımsız olduğundan çizilmez; iki yönlü ANOVA artık Q-Q grafiği √w·artık ile çizilir). Çarpıklık ve basıklık ağırlıklı momentlerden, örneklem büyüklüğü olarak ağırlık toplamıyla hesaplanır. Bootstrap satırları ağırlıkla orantılı olasılıkla, satır sayısı kadar yeniden örnekler; aynı tohum aynı sonucu verir ve yüzdelik aralığı verilir (BCa verilmez). Kesirli ağırlıkta etki büyüklükleri, kontrastlar ve kestirilmiş marjinal ortalamalar ağırlıklı doğrusal modelden; t-testleri (eşit ve eşit olmayan varyans, tek yönlü, eşdeğerlik, bootstrap) ağırlıklı ortalama ve varyanstan; yüzdelikler kümülatif ağırlıktan, sağlam ölçüler (MAD, IQR, Huber M) ağırlıklı kantil ve yinelemeli ağırlıklandırmadan hesaplanır; çok değişkenli özet aynı sütunları ağırlıklı verir. Otomatik varyans seçiminde bağımsız örneklem t-testi Welch ile yapılır. Tanımlı bir ağırlıklı karşılığı olmadığı için gerekçesiyle hesaplanmayanlar: normallik ve varyans türdeşliği testleri, Welch ve Brown-Forsythe ANOVA, Welch kontrastı, kırpılmış ve Winsorize ortalama, Friedman χ² ve Cochran Q. Haritalarda yoğunluk (KDE), altıgen sayım, DBSCAN ve altıgen toplulaştırmalı sıcak nokta analizi genel ağırlığı uygular; nokta değerleri üzerindeki Moran I ve Gi*, Kriging ve nokta örüntüsü analizi uygulamaz ve nedenini yazar. Kesirli ağırlıkta çapraz doğrulamayla bant genişliği seçimi, HDBSCAN ve OPTICS gerekçeli ileti verir. Lojistik, probit, sayım, sıralı ve çok kategorili modellerde kesirli ağırlık olabilirliğin önsel ağırlığıdır: log-olabilirlik Σw·ℓ, standart hatalar model temellidir, BIC ve serbestlik dereceleri satır sayısını kullanır; probit standart hataları beklenen bilgiden gelir, lojistik modelin AIC değeri ağırlıklı log-olabilirlikle hesaplanır. Ağırlıklı başarı sayıları tam sayı değilse uyarı yazılır. Hosmer-Lemeshow ve Vuong testleri gerekçesi yazılarak hesaplanmaz. Ağırlık tahmini yapılan ya da sabitsiz doğrusal regresyon; değişken seçimi, bloklar, tüm alt kümeler, sıfırıncı derece, kısmi ve yarı kısmi korelasyonlar ve etkili gözlem tanılarıyla birlikte kullanılabilir; ağırlık tahmininde üs, bütün aday yordayıcılarla bir kez tahmin edilir.
+- **Gruplara böl:** Analiz, seçilen sütunun her düzeyi için ayrı çalıştırılır; sıra filtre, bölme, ağırlıktır. Boş gruplar atlanır ve yazılır; kart başlığı grubu gösterir.
+- **Eksik değer kodları:** Sütun sağ tık menüsünden kullanıcı tanımlı eksik değer kodu (99, −9); kodlu hücreler turuncu görünür.
+- **Koordinatlar ve harita verisi:** Projeksiyonlu koordinat algılanır ve EPSG adayları sunulur; sütun enlem, boylam, X ya da Y olarak işaretlenebilir; GeoPackage ve GeoJSON tablo olarak açılır (çok katmanlıysa katman seçilir; ağırlık merkezi isteğe bağlı).
+- **Word çıktısı:** Sonuç kartı .docx olarak kaydedilir.
+- **Değişken Hesapla:** mod, %, %%, sin, cos, tan (radyan) ve sütun istatistikleri (col_mean, col_sd, col_min, col_max).
+- **Düzey seçiciler:** Olay, referans düzey ve sıra alanları serbest metin yerine sütundaki düzeylerden seçilir.
+- **Atanmış değer işareti:** Eksik değer atamada isteğe bağlı `<ad>_imputed` sütunu, hangi hücrenin atandığını gösterir.
+- **Yeni denetim uyarıları:** Chow kırılma testi artıklarda birinci dereceden özilinti anlamlıysa (Breusch-Godfrey) uyarır. Doğrulayıcı faktör analizi küçük örneklemde (n ≤ 50) ya da uygunsuz çözümde ek başlangıçlarla daha düşük bir en küçük bulunursa uyarır. Metrik çok boyutlu ölçekleme 10 rastgele başlangıçla denetlenir; daha düşük Stress-1 bulunursa uyarır. k-ortalamalar sonucuna z-standartlaştırmanın değişkenlere eşit ağırlık verdiğini belirten not eklendi. Varsayılan sonuçlar değişmez.
+- **Diğer yeni seçenekler:** Açımlayıcı faktör analizinde yakınsama toleransı; doğrusal olmayan regresyonda tolerans, en çok değerlendirme, yöntem, çoklu başlangıç ve tohum; doğrusal regresyonda polinom terimlerini merkezleyip ölçekleme (varsayılan kapalı); GARCH ve ARIMA'da sabit parametre; ETS'de koşullu SSE başlangıcı.
+
+### Yanlış sayı düzeltmeleri
+
+- İki düzenleyicili koşullu süreç: koşullu dolaylı etki farkında Z1; Z2 verilmediğinde öteki düzenleyici sessizce 0 alınıyordu; artık ortalamasında tutulur ve karşılaştırılan değerlerle birlikte yazılır.
+- Kullanıcı bulguları: sabit hedefle doğrusal regresyonda AIC, BIC ve AICc "—" yazılır (yuvarlama gürültüsü değeri değil); lojistik regresyonda tam ayrışma ya da yakınsamama varken özet başlığında McFadden R², LR χ², p, AIC ve BIC tanımsızdır; sabit terimsiz modelde R² APA satırında, künyede ve başlıkta "merkezlenmemiş" diye etiketlenir ve uyarı verilir; değişkenliği sıfır olan sütunda z-skor, min-max, sağlam ölçekleme, Box-Cox ve Yeo-Johnson boş sütun açmaz, çevrilmiş uyarı verir; dosyaya bağlı olmayan veriyle betik adımı başarısız olursa nedeni günlüğe yazılır ve kaydederken uyarılır; veri kaybı %0 iken pencere başlığı "Az Gözlem Uyarısı"dır.
+- Betimsel çarpıklık ve basıklık, Pearson matrisi, yanıt yüzeyi SE, iki yönlü panel df, ANCOVA Tip I sırası, çok yanıtlı çapraz tablo tabanı ve tam uyumlu regresyonda tanımsız t, p, F (tablodaki durumlar).
+- Karışıklık matrisi ve aracılık sonuçları tam duyarlıkla saklanır; betimsel Min ve Maks en az 4 ondalıkla yazılır; ANOVA artık SD sonuç nesnesinde bulunur.
+- İkili sonuçta {1, 3} ve {1, 5} kodlarında olay büyük koddur.
+- Çapraz tabloda kenar toplam yüzdesi, Cochran Q p'si ve anket alan değeri eşleşmesi düzeltildi.
+- Karışıklık matrisinde Wilson güven aralığına süreklilik düzeltmesi seçeneği eklendi; oran karşılaştırmada bir grupta sıfır olay varken oran yazılır.
+- Takvimde boş aylar Granger, Toda-Yamamoto, ARIMA, ETS, VAR ve eş bütünleşmede ayrı ele alınır.
+- İç içe LMM'de ikili farkların yönü EMM bloğuyla aynıdır; GFEVD güven aralığı nokta tahmini içerir.
+
+### Uyarılar ve iletiler
+
+- Verideki sonsuz değerler (±inf, ör. sıfırın logaritması) artık analizlerde eksik sayılır ve hangi sütunda kaç değer olduğu sonuç metninde yazılır. Betimsel istatistikte böyle bir sütun hata veriyordu.
+- p değeri ya da güven aralığı hesaplanamadığında (NaN) karar satırları artık "anlamlı değil", "H0 reddedilemez" ya da "varsayım sağlandı" yazmaz; "—" ya da "karar verilemez" yazar (aracılık, meta-analiz, sağkalım, karma modeller, nedensellik, panel birim kök, zaman serisi, varsayım satırları, GWR ve diğerleri).
+- Doğrusal regresyonda QR toleransıyla atılan sütun sınıra yakınsa (artık oranı 1e-10 ile tolerans arası) özel uyarı; kestirimin güvenilir hane sayısı 8.5'in altına düşerse hane kaybı uyarısı; ham tasarımın koşul sayısı da yazılır.
+- Doğrusal olmayan regresyonda yakınsama sonrası Hessian pozitif tanımlı değilse uyarı.
+- MANOVA'da hata SSCP sırası bağımlı değişken sayısından küçükse, bölünmüş parselde varyans bileşeni sınırdaysa, probit'te kontrol sayısı 0 iken, KNN'de tanımsız F1'li sınıf varken, çok sınıflı lojistik ve Cox'ta sabit kovaryatta, aracılık bootstrap'inde geçersiz örnek varken, GWR'de AICc farkı 2'den küçük rakip bant tepesi varken uyarı verilir.
+- Eşli t, Friedman ve Wilcoxon işaretli sıra testlerinde eksik değer nedeniyle atılan denek sayısı yazılır; RR'de sıfır varyanslı kovaryat için açık uyarı; Hosmer-Lemeshow'da beklenen < 5 uyarısı.
+- Kaynaksız eşikler (Oaxaca delta, Cornish-Fisher alt sınırı) değişmedi; çevrilmiş uyarı eklendi.
+- Weibull'da 2 arıza ile kestirim çok geniş aralık verebilir; Rasch CML'de uygulanmayan kişi kestirimi seçenekleri ve Bayes çıktısında yöntem adı açıkça yazılır.
+- Sınır durumu retleri (göreli risk, Moran) çevrilmiş ve açıklayıcıdır.
+
+### Yakınsama ve duyarlık
+
+- Poisson ve negatif binom GLM (tolerans 1e-12), Varimax (1e-12), Cox Efron (adım 1.0), Gamma/ters Gauss/Tweedie (ε alanı), tobit (analitik gradyanlı cila) ve probit/logit (Newton 1e-12) ölçütleri sıkılaştırıldı.
+- ARIMA son cilası ve metrik MDS koordinat cilası; Lasso katsayı yolu ortak toleransla (1e-12) hesaplanır.
+- Doğrusal olmayan regresyonda isteğe bağlı çoklu başlangıç (kötü yerel çözümü yakalar).
+- GAM log λ aralığı genişletildi.
+
+### Yeni seçenekler
+
+- Doğrusal regresyon: panel tanı testleri (Durbin-Watson, Breusch-Pagan, Pesaran LM ve ölçekli LM); IV: Anderson-Rubin ve etkin F; panel ek: t(G−1) küme p'si.
+- Zaman serisi: katı zaman modu, ETS koşullu SSE, Sortino MAR paydası, risk VaR/ES geriye dönük testleri, CUSUM alarm sonrası sıfırlama.
+- Faktör ve ölçek: CFA n−1 paydalı olabilirlik, Cronbach ölçek aralığı alanı, paralel analiz B ve tohum, küme geçerliğinde dış bölüntü sütunu, Davies-Bouldin ve Dunn indeksleri, KNN oy eşitliği seçeneği.
+- Hız ve oran: kesin koşullu oran karşılaştırma, ham hız tablosu ve kesin koşullu IRR; göreli riskte HC0-HC3 ve Tip III Wald.
+- Modeller: GAM negatif binom ailesi, LMM üçüncü gruplama etkeni, çapraz LMM'de df yöntemi (Satterthwaite, Kenward-Roger) ve REML/ML, SAC ikinci ağırlık matrisi ve sabit ρ/λ, rekabet riskleri grup CIF güven aralığı, koşullu logit'te geçersiz kümeleri düşürme.
+- Veri ve kalite: Tablo 1'de eksik değeri kategori sayma, çoklu atamada değişken başına "atama yapma" ve OR/IRR sütunu, Cpm biçimi, Weibull olay kodu seçici, öznitelik uyumunda dengesiz tasarım, Gage R&R'de "yalnız tam parçalar".
+- Yol analizi: `:=` ile tanımlı parametre ve etiket (delta yöntemi SH); aracılıkta çoklu X (onay kutulu seçici); PSM eşleştirme sırası ve tohum; bootstrap regresyonda B ve tohum.
+- Gage R&R: dengesiz çapraz tasarımda varyans bileşenlerini bütün veriden REML (kısıtlı en çok olabilirlik) ile kestirme seçeneği.
+
+### Arayüz ve metin
+
+- Değişken listeleri artık boş açılır (Cronbach, Likert, IRT, ICC, Cochran Q, içerik geçerliği, CFA ve EFA gibi madde listeleri seçili kalır).
+- Kategori simgeleri birbirinden farklıdır (ör. Çok Seçimli Yanıtlar, Ekonomi).
+- Tek örneklem t testinde μ kutusu geniş aralıklıdır; tohum kutuları 2^31−1'e kadar; güven düzeyi kutusu 2 ondalık.
+- Regresyonda "Breusch-Pagan (sağlam sürüm)" etiketi, ZPP ve aracılık tablolarında sütun başlıkları bitişmez, ANOVA özetinde MS ve F ayrık yazılır, etiketler kesilmez.
+- KMO yorum aralıkları tek tanımdır; SVM çıktısında APA satırı; "dendrogram" yazımı; yaş standardizasyonunda çarpan her dilde 100,000.
+- İngilizce metinlerde Amerikan yazımı birliği; betik çıktı dosya adları dile göredir (İngilizce ve İspanyolca modda `script_report.txt`, `results.json`; eski adlar okunur).
+- CFA faktör adı alanı; CV etiketi gerçek kat düzenini yazar.
+
+### Örnek veri ve derleme
+
+- Örnek veri: 9 koşullu lojit örneğindeki tam ayrışma giderildi; İngilizce Tıp örneklerinde "non-smoker" etiketi ve eksik #23 dosyaları eklendi; olay çalışması örneği 10 ayrı günde 10 olay; birim kök örneği "sabit ve trend"; katalogda eksik olan 19 örnek dosya tamamlandı.
+- Windows çalıştırılabilir dosyasında sürüm bilgisi kaynağı; derlemede kritik paket eksikse hata; sürüm kapısında paketlenmiş uygulama duman testi adımı.
+- Betik yeniden oynatma imzası tablo ve metin sayılarını birlikte denetler; eski kayıtlı betikler yüklenir.
+- Kodlama algılayıcı sürümü sabitlendi.
+
+---
+
 ## [3.0.0] — Aralık 2026 · **Kalite ve Doğrulama Sürümü**
 
 > "Çalışmadan, yorulmadan, üretmeden rahat yaşamak isteyen toplumlar; önce haysiyetlerini sonra hürriyetlerini ve daha sonra da istiklal ve istikballerini kaybetmeye mahkûmdurlar."
