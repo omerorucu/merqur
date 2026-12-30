@@ -6,6 +6,238 @@
 
 ---
 
+## [3.2.0] — Aralık 2026 · **Bergama**
+
+> "Çalışmadan, yorulmadan, üretmeden rahat yaşamak isteyen toplumlar; önce haysiyetlerini sonra hürriyetlerini ve daha sonra da istiklal ve istikballerini kaybetmeye mahkûmdurlar."
+> — Mustafa Kemal Atatürk
+
+> "Las sociedades que quieren vivir cómodamente sin trabajar, sin cansarse y sin producir están condenadas a perder primero su dignidad, luego su libertad y después su independencia y su porvenir."
+> — Mustafa Kemal Atatürk
+
+MerQur 3.2.0 on iki yeni analiz, Tietjen-Moore aykırı değer testi ve birçok analize yeni seçenek ekler; analiz sayısı 196 olur. Sonuç nesneleri ve tablolar artık hesaplanan değeri tam duyarlıkla saklar. Sınır durumlarındaki hata ve karar kusurları giderildi, bazı tanımlar yaygın başvuru yazılımlarının tanımlarıyla uyumlu hale getirildi. Sınır durumlarında ve tanımlanamayan modellerde hesaplanamayan değerler artık açık uyarıyla "—" olarak gösterilir. Sonucu değişen durumlar aşağıda listelenmiştir.
+
+### Sonucu değiştiren değişiklikler
+
+Aşağıdaki durumlar dışında sonuçlar 3.1.0 ile aynıdır. Yeni seçenekler (varsayılan kapalı) tabloya girmez.
+
+#### Model kestirimi
+
+| Analiz | Hangi durumda ya da veride sonuç değişir | 3.1.0 → 3.2.0 | Gerekçe |
+|---|---|---|---|
+| SEM ve yol analizi: göstergeler arası artık kovaryansı | Bir gizil değişkenin göstergesi aynı zamanda bir regresyonun çıktısı olan modeller (ikinci düzey yapıda birinci düzey faktörler dahil) | Kovaryans kendiliğinden ekleniyordu → eklenmez; sd, ki-kare, uyum ölçüleri ve kestirimler değişir (zamanla değişen ortak değişkenli büyüme modelinde sd 15 → 21). İstenen kovaryans "y1 ~~ y2" ile yazılır | Başvuru yazılımlarının varsayılan model tanımı |
+| SEM ve yol analizi: çıktı değişkenleri | Gizil ve gözlenen çıktı değişkenlerinin birlikte bulunduğu modeller | Artık kovaryansları serbest bırakılır (ör. f1 ~~ y); sd, ki-kare ve kestirimler değişir | Aynı gerekçe |
+| SEM ve yol analizi: dışsal gözlenen değişken | Kullanıcının dışsal gözlenen değişken için "~~" ya da "~ 1" satırı yazdığı modeller (MLM, GLS ve WLS yol tabloları dahil) | Bazı modellerde "model tanımlanmamış" hatası, diğerlerinde değişken sabit → momentler kestirilir, uyarı notu yazılır; yazılmayan kovaryanslar 0 sayılır; sd ve uyum ölçüleri değişir | Yazılan parametre modele girer |
+| SEM sözdizimi | Aynı parametrenin iki kez yazıldığı modeller (NA*x1 + a*x1) | İkinci yazım yok sayılıyordu → değiştiriciler birleşir | Yazılan bütün kısıtlar uygulanır |
+| Gizil sınıf analizi | Olabilirlik yüzeyi düz ya da çok tepeli olan veriler | Daha çok rastgele başlangıç ve sıkı hızlandırılmış EM: log-olabilirlik (daha yüksek ya da eşit), sınıf oranları, entropi, standart hatalar, testler ve tekrar sayıları değişebilir | Yerel çözümden kaçınma |
+| Sağlam regresyon (M kestiricisi) | Bütün veriler (son basamaklar) | Katsayı ölçütlü sıkı yakınsama (göreli 1e-10); yineleme sayısı artar | Yakınsama katsayı üzerinden denetlenir |
+| SEM bootstrap | Yakınsamayan bootstrap örneklemleri olan modeller | Bu örneklemler standart hata ve güven aralığı hesabından çıkarılır ve sayıları yazılır (örnek: SH 31.97 → 0.362) | Yalnız yakınsayan örneklemler kullanılır |
+| Aşırı yayılım ölçeği, Pearson (ikili, sıralı, çok terimli lojistik) | Ölçek Pearson seçiliyken yinelenen ortak değişken örüntüsü olan veriler | Gözlem düzeyi → örüntüye göre toplanmış; φ, standart hata, z, p ve güven aralığı değişir | Toplanmış veri tanımı |
+| Aşırı yayılım ölçeği, sapma (aynı modeller) | Ölçek sapma seçiliyken yinelenen örüntüler varsa (doymuş modelde ölçek uygulanmaz) | Gözlem düzeyi → örüntüye göre toplanmış (D = 2ΣO·ln(O/E), sd = G(J−1) − k); φ, standart hata, z, p ve güven aralığı değişir | Pearson ölçeğiyle tutarlılık |
+| Probit (doğal yanıt, bireysel veri) | Ölçek Pearson ya da sapma seçiliyse | Gözlem düzeyi → ortak değişken örüntüsü (sd = örüntü − parametre); φ, standart hata, z, p ve ED/LD sınırları değişir. Sürekli ortak değişkende ölçek uygulanmaz | Olay/deneme biçimiyle aynı sonuç |
+| Düzenlileştirilmiş lojistik regresyon | Yes/No etiketli hedef | Olay ortak kurala göre "Yes"; katsayı işaretleri döner | Bütün analizlerde tek olay kuralı |
+| UCM (yapısal zaman serisi) | Zaman aralığı içinde açıklayıcı değişkeni eksik satır | Satır atılıp seri birleştiriliyordu → zaman konumunu koruyan eksik gözlem | Zaman ekseni korunur |
+| ARIMAX | Fark alma sonrasında sıfır, sabit ya da eşdoğrusal kalan regresör | Regresör uyarıyla düşürülür | Tanımlanamayan katsayı kestirilmez |
+| Üstel düzleştirme | "Koşullu SSE başlangıcı" seçeneği; varsayılan mevsim dönemi | Başlangıç düzey ve eğilimi yeniden kestiriliyordu → basit başlangıç (l0 = y1, b0 = y2 − y1); varsayılan dönem tarih sıklığından belirlenir | Seçeneğin tanımı ve verinin sıklığı |
+| SEM ve CFA: tanımlanamayan model | Parametreleri tanımlanamayan modeller | Standart hata, z, p ve güven aralığı "—" ve uyarı; uyum değerlendirmesi, APA özeti ve değiştirme indeksleri verilmez (kestirimler tanı amaçlı kalır) | Tanımlanamayan modelde çıkarım yapılamaz |
+| SEM ve CFA: ilk yükte eşitlik etiketi | a*x1 + a*x2 gibi ilk yükü de kapsayan etiket | Etiket uygulanır (örnek ki-kare 0.619, sd 2 → 5.952, sd 3) | Yazılan bütün kısıtlar uygulanır |
+| SEM ve CFA: değiştirme indeksleri | Eksik verinin tam bilgi en çok olabilirlikle (FIML) işlendiği modeller | Değiştirme indeksleri hesaplanır | Eksik verili modelde de model tanısı |
+| Genelleştirilmiş doğrusal karma model, varyasyonel Bayes | Tekrarlı çalıştırmalar | Sonuç 1e-6 düzeyinde oynayabiliyordu → sabit tohumla aynı sonuç | Yinelenebilirlik |
+| Sıralı ve ikili lojistik regresyon | Ayrışma ya da yarı ayrışma; ayrışmada sağlam standart hata | Ayrışmada standart hata, z, p, güven aralığı, OR ve sözde R² "—" ve uyarı (sağlam standart hatada da); ikili modelde yarı ayrışma ile genel test birlikteyken artık çıktı verilir (yalnız Tip III tablosu atlanır) | Ayrışmada bu değerler tanımsızdır |
+| VAR, son öngörü hatası (FPE) | Sabit ve eğilimin birlikte olduğu ya da deterministik terimsiz modeller | FPE terim sayısı düzeltildi | Deterministik terimler sayılır |
+| İç içe karma model, karma model, varyans bileşenleri | Hücre başına tek gözlem; sınırda kalan varyans bileşeni | REML tablosunda tek gözlemli hücrede birleşik "R×F(P) + Hata" bileşeni; sınırdaki bileşende anlamsız büyük Wald güven aralığı üst sınırı (örnek 1.8e35) yerine "—" ve olabilirlik oranı testi önerisi. Kestirim, standart hata ve Z değişmez | İki bileşen ayrı tanımlanamaz; sınırda Wald aralığı geçersizdir |
+| Yarışan riskler | Breslow bağ kuralı; sansür etiketi; ayrışma ya da az olay | Boş modelin log-olabilirliği Breslow değeriyle hesaplanır; neden numaraları sansür etiketine bağlı değildir; ayrışmış neden-özgü Cox raporlanmaz (kümülatif insidans verilir), ayrışmış Fine-Gray katsayıları "—"; 10 olaydan azında model raporlanmaz | Seçilen bağ kuralı; kestirilemeyen katsayı yazılmaz |
+
+#### Uzaysal, sağkalım, test ve ölçek analizleri
+
+| Analiz | Hangi durumda ya da veride sonuç değişir | 3.1.0 → 3.2.0 | Gerekçe |
+|---|---|---|---|
+| Uzaysal SAC | Bir uzaysal parametrenin sıfırdan farklı bir değere sabitlendiği modeller; kestirimlerin son basamakları | LR serbestlik derecesi serbest parametre sayısıdır, karşılaştırma iç içe modelle yapılır; küçük negatif LR 0 yazılır ve not düşülür. Kestirimlerde yaklaşık 1e-6 düzeyinde fark olabilir (iki sürüm de başvuru hesabıyla 5e-6 içindedir) | İç içe model tanımı |
+| Moran I | Permütasyon p değeri | İki yönlü p artık 0 çıkmaz: önceden 0 olan p, 2/(R+1) olur; diğer p değerleri değişmez | İki yönlü test tanımı |
+| Cronbach alfa ve McDonald omega | Sabit (varyanssız) madde içeren ölçek; eksik yanıtlı veride kaydedilen puan | Sabit madde alfadan çıkarılır; ham alfa, güven aralığı ve "madde silinirse alfa" değişir; omega değişken maddelerden hesaplanır. Kaydedilen ortalama puan yanıtlanan maddelerden alınır | Başvuru tanımı |
+| Likert ve otomatik ters kodlama | Yalnız sabit maddenin öteki maddelerin aralığı dışında kaldığı veri | Yön kararı ve ölçek uçları varyanslı maddelerden alınır; ters kodlanan değerler ve kaydedilen puan değişebilir (alfa değişmez). Gömülü alfa hesaplanamazsa analiz durmaz, alfa tanımsız yazılır ve uyarı verilir | Sabit madde yön bilgisi taşımaz |
+| Youden indeksi | Eşit indeks veren birden çok eşik | En yüksek özgüllüklü eşik seçilir ve not yazılır (TSS eşiklerinde aynı tolerans) | Kayan nokta farkı seçimi belirlemez |
+| Kaplan-Meier | α 0.05 dışında; küçük grup içeren veri | Karar seçilen α ile verilir; APA satırındaki N küçük grupları içerir | Seçilen α ve bütün gözlemler |
+| Eğilim oranı ve toplu hipotez | α seçimi; toplu testte "Anlamlı" işareti | Karar metni seçilen α'ya uyar; "Anlamlı" işareti Bonferroni düzeltmeli p ile verilir | Karar, yazdırılan düzeltmeyle aynıdır |
+| Tek oran (binom) testi | Başarı alanı boş, iki sayısal kodlu veri | Küçük kod → büyük kod başarı (1/2 verisinde 2); k, p̂, p ve güven aralığı değişir. 0/1 verisi aynıdır; {3, 5} gibi kodlar artık hata vermez. Başarı düzeyi çıktıda yazılır | Cochran Q ile aynı kural |
+| Cochran Q | Geniş biçimde 1/2 gibi kodlu veri | Büyük kod başarı; oranlar tümleyene döner; başarı düzeyi yazılır | Uzun biçimle aynı kural |
+| Klinik paneller (Cochran-Armitage, PAF, katkı etkileşimi, kalibrasyon ve karar eğrisi) | Metin olarak saklanan sayısal kodlar ("2", "10") | Büyük kod metin sırasıyla değil sayı sırasıyla seçilir | Sayısal sıra |
+| Kappa ölçüleri | Bir değerlendiricinin ya da bütün verinin tek kategori kullandığı durum | Cohen κ = 0; z, p, güven aralığı ve karar tanımsız. Fleiss κ, PABAK ve Krippendorff alfa tanımsız, açık ileti; p tanımsızken karar satırı "karar verilemez" | Varyans tanımsızdır |
+| ICC | Ortalama ölçüm biriminin SEM değeri | SEM = √(MSE/k) | Ortalama puan ölçeği |
+| ANCOVA | Šidák düzeltmesinde çok küçük p | p artık 0'a yuvarlanmaz | Sayısal duyarlık |
+| Normallik | Küçük ölçekli veri | Çarpıklık ve basıklık yanlışlıkla 0 çıkmaz | Ölçekten bağımsız hesap |
+| Normallik, gruba göre | Bütün gruplar normal, birleşik veri normal değil | Genel karar grup testlerinden verilir ("NORMAL (tüm gruplarda)"); önceden birleşik veriden "NORMAL DEĞİL" ve parametrik olmayan öneri. İstatistik ve p aynı | Gruba göre istenen sınama gruplarla yapılır |
+| Çoklu yanıt çapraz tabloları (kategorik ve çoklu × çoklu) | İkili sette boş hücre | Boş hücre varsayılan olarak "seçilmedi" sayılır (önceden vaka atılıyordu; örnek veride 414 vakanın 402'si); ki-kare ve yüzdeler değişir. Tam vaka seçenek olarak kalır | Çoklu yanıt frekansıyla aynı kural |
+| Bayesçi t testi, bilgilendirilmiş önsel | ν = 0, negatif ya da boş serbestlik derecesi | Giriş hatası verilir (önceden Normal(0,1) önselle hesaplanıp "t(ν = 0)" yazılıyordu) | Önsel tanımsızdır |
+| Değişken kümeleme | Birleşme uzaklıklarının eşit olduğu veri | İstenen küme sayısı verilir ve çözümün tek olmadığı yazılır (önceden K = 3 istenip 2 küme listelenebiliyordu) | İstenen K |
+| STL ayrıştırması | Dönem 1; girilen eğilim penceresi; çift mevsim penceresi | Dönem 1 artık hata (önceden sessizce 2); girilen eğilim penceresi kullanılır; çift pencerede varsayılanlar başvuru tanımıyla; bileşenler değişir | Girilen ayar uygulanır |
+| PCA, paralel analiz | Kovaryans matrisiyle çözümleme | Eşikler kovaryans ölçeğinde; önerilen bileşen sayısı değişebilir (bir örnekte 5 → 1) | Eşik ve özdeğer aynı ölçekte |
+| KMO | Tekil korelasyon matrisi | KMO ve Bartlett tanımsız | Tanımsız değer uydurulmaz |
+| MANOVA | Bağımlı değişkenler arasında tam doğrusal bağımlılık | Uyarılı sonuç → açık hata iletisi | Test tanımlı değildir |
+| Varyans bileşenleri (MINQUE) | Tanımlanamayan rastgele etken (tek düzey) | Açık iletiyle durur | Bileşen kestirilemez |
+| Kabul örneklemesi | MIL-STD planı ve hipergeometrik dağılım | Artık tablo parti büyüklüğüyle hesaplanır | Sonlu parti tanımı |
+| Metinden sayı okuma: kırılmalı eş bütünleşme, panel ek testleri, finans analizleri, tahmin karşılaştırma, yayılım (GFEVD), ekonometri, klinik raporlama, çok düzeyli aracılık, meta-analiz | Sayıların metin olarak saklandığı sütunlar | Ortak kural: ondalık virgül kanıtı yoksa "1,234" = 1234; "1.234,5" okunur; "-", "." ve "nd" eksik sayılır. Sayıların nasıl okunduğu çıktıya yazılır | Bütün analizlerde tek okuma kuralı |
+| Uzaysal hata ve gecikme modelleri | ρ ya da λ −1 sınırına dayanan veri; n > 4000 için uzaysal Durbin ve gecikme etkileri | ρ ve λ −1 altına inebilir, sınıra takılan model yeniden kestirilir (örnek λ −1.00 → yaklaşık −1.68); etkiler θ terimini içerir (kesin iz momentleri) | Parametre uzayı ve etki tanımı |
+| Coğrafi ağırlıklı regresyon (GWR, MGWR) | Tanımsız düzeltilmiş R² ve AICc; elle verilen bant genişliğinde tekil yerel tasarım | Tanımsız ölçüler "—"; elle bant genişliğinde tekil yerel tasarım açık hata verir | Tanımsız değer uydurulmaz |
+| Etki büyüklüğü dönüşümü (d → r) | Eşit olmayan grup büyüklükleri | Girilen n1 ve n2 kullanılır (örnek d = 0.65, 85/15: 0.3091 → 0.2283) | Dönüşüm grup oranına bağlıdır |
+| Korelasyon, bootstrap | Kullanıcının tohum girdiği çalıştırmalar | Girilen tohum kullanılır; güven aralığı değişebilir | Yinelenebilirlik |
+| Varyans analizi, t testi, Mann-Whitney, Kruskal-Wallis | Sayıya çevrilemeyen değer içeren sütun | Bu değerler uyarıyla atılır; başlıktaki n analiz edilen satır sayısıdır | Bildirilen n hesapla aynıdır |
+| Tek yönlü varyans analizi | Son basamaklar | F ve p tablodaki kareler ortalamasından hesaplanır; sonuç işlemci iş parçacığı sayısına bağlı değildir | Yinelenebilirlik |
+| Bağımsız t testi | Gruplardan birinde tek gözlem | Cohen d = 0.000 → diğer grubun yayılımıyla hesaplanır (örnek 1.428); tek gözlemli grubun standart sapma ve hatası "—" | Tek gözlemin yayılımı yoktur |
+| Permütasyon testi | "Medyan farkı" seçeneği; sabit bağımlı değişken | Gözlenen fark ve bootstrap güven aralığı medyanlardan hesaplanır; tanımsız t "t = —" yazılır | Seçilen istatistik raporlanır |
+| Tekrarlı ölçümler varyans analizi | Greenhouse-Geisser düzeltmesi | Üst satırdaki serbestlik derecesi de düzeltilmiş değerdir (örnek 3.0 → 1.55) | Uygulanan düzeltme ile aynı sd |
+| Breslow-Day testi | Ortak OR 1'e yakın veri | Sayısal olarak kararlı hesap (örnek 86.60 → 11.19; 28.05 değişmez) | Sayısal duyarlık |
+| Runs testi | "Kesin p" seçeneği | Karar kesin p değerine göre verilir | Seçilen yöntem |
+| Düzeltilmiş z ile aykırı değer | MAD = 0 | Skorlar "—" | Ölçek sıfırken skor tanımsızdır |
+| t-SNE | Büyük veri, aynı tohum | Aynı tohum aynı sonucu verir | Yinelenebilirlik |
+
+#### Sınır durumları ve tanımlanamayan modeller
+
+| Analiz | Hangi durumda ya da veride sonuç değişir | 3.1.0 → 3.2.0 | Gerekçe |
+|---|---|---|---|
+| Sağlam regresyon (MM, S, LTS ve Huber) | Gözlemlerin yarıdan fazlasında tam uyum | Tam uyum bildirilir; standart hata, t, p, güven aralığı ve Wald "—". Huber öneri 2 ölçeğiyle tam uyumda katsayılar ve not verilir | Artık ölçeği sıfırdır |
+| Gizil sınıf analizi: tanımlanamayan model | Parametre sayısı verinin taşıdığı bilgiyi aşan modeller | Standart hata, VLMR, aLMR ve BLRT "—", APA kararı yok; serbestlik derecesi negatifse G² ve X² "—" | Tanımlanamayan modelde test yoktur |
+| Genelleştirilmiş toplamsal model (GAM) | Düzleştiricinin doğrusala çöktüğü veri | Karşılaştırma testi "—" | İki model aynıdır |
+| Bayesçi varyans analizi | Boş hücreli tasarım | Etkileşim modeli ve Bayes faktörü verilmez | Etkileşim tanımlanamaz |
+| Rosner ESD ve Grubbs | Sabit sütun | Aykırı sayısı 0 → "—" | Test tanımsızdır |
+| Levene testi | Bütün gruplarda değerler sabit | W ve p "—" (önceden W = 6.9e30 ve "ihlal") | Test tanımsızdır |
+| Bland-Altman, çoklu atama, yanıt yüzeyi, varyans bileşenleri, lojistik regresyon, yatırım performansı | Tam uyum, sabit yanıt, tam ayrışma, sayısal taşma | Anlamsız büyük istatistik (ör. t = −4.8e15) yerine "—" ya da açık ileti | İstatistik tanımsızdır |
+| Bayesçi korelasyon | Tam ilişki (r = ±1) | Yönlü Bayes faktörü ∞ ya da 0 olarak yazılır | Sınır değeri |
+| Doğrusal regresyon | Sabit sonuç değişkeni | t, p ve yıldız "—"; artık testleri verilmez | Model tanımsızdır |
+| Koşullu lojistik regresyon | Tam doğrusal bağımlı yordayıcılar | Açık hata verilir | Katsayılar tanımlanamaz |
+| ROC analizi | Eksik satırlar çıkınca tek sınıf kalan veri | Çevrilmiş hata verilir | Eğri tanımsızdır |
+| Yol analizi | Tam doğrusal bağımlı gözlenen değişkenler | Açık hata verilir (önceden SH 0, çok büyük z ve yıldız) | Kovaryans matrisi tekildir |
+| Sabit sonuç değişkeni (panel ek testleri, Bayesçi aracılık, eğilim puanı) | Sonuç değişkeni sabit | Açık hata ya da SH, t, p ve GA "—" (önceden z = 10.34, t = −inf ya da sahte aracılık kanıtı) | Model tanımsızdır |
+| Yarışan riskler | Sabit ortak değişken | Değişken notla çıkarılır (önceden SH ≈ 3e14) | Katsayı tanımlanamaz |
+| MCD (sağlam kovaryans) | Bütün veriler; tek değişkenli veri | Ham kovaryanstaki fazladan (h−1)/h çarpanı kaldırıldı; tek değişkenle hata yerine sonuç verilir | Başvuru tanımı |
+| Johansen eş bütünleşme | Tam doğrusal bağımlı seriler | Tekil matris hatası verilir | Test tanımlı değildir |
+| Heckman seçim modeli ve farkların farkı | Seçim denkleminde tam ayrışma; büyük ölçekli eşdoğrusal ortak değişken | Model reddedilir ve ileti yazılır | Katsayılar tanımlanamaz |
+| Turnbull sağkalım kestirimi | Son aralık | Son sağkalım değeri 0 yazılır | Kestiricinin tanımı |
+| Anket çok terimli lojistik ve çapraz tablo | Tekil (kontrast) kovaryansı | Wald ve ayarlı Wald F, p "—" ve not (önceden F = 8.6e12 gibi değerler) | Tekil kovaryansta test tanımsızdır |
+| Sağlam regresyon, CFA ve ölçme değişmezliği skor testi | 0.05 dışındaki anlamlılık düzeyi | Anlamlılık yıldızları seçilen düzeyi izler | Seçilen α |
+
+#### Sınıflandırma, kalite, panel ve anket analizleri
+
+| Analiz | Hangi durumda ya da veride sonuç değişir | 3.1.0 → 3.2.0 | Gerekçe |
+|---|---|---|---|
+| Makine öğrenmesi sınıflandırması | 0.5 dışında olasılık eşiği | Eşik kaydedilen tahminlere ve eğitim sonuçlarına da uygulanır (çapraz doğrulama ve permütasyon 0.5 ile, notla); ayar satırı ayarlanmış ya da erken durdurulmuş modeli yazar, başlıktaki n kullanılan satır sayısıdır | Raporlanan model ve eşik aynıdır |
+| Makine öğrenmesi: kümeli bölme | Katlama (küme) sütunu seçiliyken | Eğitim/test bölmesi kümeleri bölmez; test oranı küme oranıdır. Test ölçüleri ve çapraz doğrulama katlama sayısı değişebilir (örnek 6 → 4) | Aynı küme iki tarafa düşmez |
+| Çoklu atama | Pasif (türetilmiş) sütun içeren modeller | Pasif sütun bileşenlerinden sonra güncellenir; sd, R² ve D1 uyan satırlarla hesaplanır; etkileşimi yineleyen pasif terim modele girmez | Atama ile analiz tutarlılığı |
+| Süreç yeterliliği | Tek yönlü şartname sınırı | CPL, CPU, PPL ve PPU için kesin güven aralığı verilir ("-" yerine; örnek PPU 0.5000, n = 30: [0.3229; 0.6729]) | Aralık hesaplanabilir |
+| Ölçme sistemi analizi (Gage R&R) | Özdeş okumalar | Ayrım kategorisi sayısı +∞ yazılır (önceden 4e14) | Parça içi değişim sıfırdır |
+| Pareto analizi | Eşit sayılı kategoriler | Türkçe alfabe sırası; %80 listesine giren eşit kategoriler değişebilir | Belirli sıralama kuralı |
+| Taguchi analizi | Tam uyumlu veri, etkisiz faktör | Sahte F ve p yerine "—" ve uyarı | Hata varyansı sıfırdır |
+| EWMA kontrol grafiği | Eşit olmayan alt grup büyüklüğü | Kesin özyinelemeli varyans; kontrol sınırları değişir | Alt grup büyüklükleri hesaba katılır |
+| Topluma atfedilen risk (PAF) | Tanımlanamayan düzeltme; etken katsayısının ıraksaması; vaka-kontrolde sıfır hücre | Düzeltilmiş PAF, OR ve güven aralığı "-"; yalnız etken katsayısı ıraksar ve PAF sonlu limitse nokta kestirimi ve bootstrap aralığı kalır, OR ve delta aralığı çıkarılır; sıfır hücrede Levin ve Miettinen değerleri eşittir | Tanımlanabilen büyüklük raporlanır |
+| Landmark sağkalım | Virgüllü metin olarak saklanan sayısal ortak değişken | Sayı olarak modele girer (PAF ile aynı kural) | Tek ortak değişken kuralı |
+| Driscoll-Kraay standart hataları | Çözümlenemeyen zaman etiketli dengesiz panel | Dönemler etikete göre hizalanır (örnek SH 0.1627 → 0.1690) | Aynı dönem aynı etiketle eşlenir |
+| Oaxaca-Blinder ayrıştırması | Açıklayıcılar arasında yakın eşdoğrusallık | Grup ortalamaları ve fark SH'si eşdoğrusallıktan bağımsız hesaplanır; SH'nin hesaplandığı (ortalanmış) tasarımın koşul sayısı 1e7'yi aşarsa bileşen SH'leri "—" ve not. Yıl gibi kaydırılmış açıklayıcılar bu nedenle "—" vermez | Sayısal duyarlık |
+| Fama-MacBeth | Kayan ya da genişleyen beta, dışlanan varlık | Dışlanan varlıklar ikinci aşamadan da çıkar | İki aşama aynı varlıkları kullanır |
+| Ağırlıklı çapraz tablo ve çoklu yanıt grafiği | Ağırlıklı veri; silinmiş çoklu yanıt sütunu | Ağırlıklı N her yerde aynıdır (örnek 31.4); lejanttaki n yüzde tabanıdır ve silinen sütun kümeden çıkar | Tek N tanımı |
+| Ağırlıklı frekans | x, y, est, se gibi adlı sütunlar | Etiketler ve tasarım etkisi doğru yazılır | Sütun adları sonucu etkilemez |
+| Anomali tespiti | Filtrelenmiş görünüm | Satır numarası filtreli görünümdeki satırdır | Gösterilen satırla eşleşir |
+| Mevsimsel Mann-Kendall | Eksik dönem içeren tarihli seri | Mevsim takvim tarihinden alınır; eksik dönem uyarısı verilir | Eksik dönem mevsimleri kaydırmaz |
+| Çok faktörlü tekrarlı ölçümler ve karma ANOVA, Mauchly testi | Dört ya da daha çok düzeyli denek-içi faktör | p ikinci derece yaklaşımla hesaplanır (tek faktörlü yolla aynı); örnek 0.890507 → 0.890515. Üç düzeyde değişmez | Yaygın tanımla aynıdır |
+| Doğrusal regresyon | Veri sekmesinde genel ağırlık ve formda ağırlık birlikte seçili | Formdaki ağırlık önceliklidir; genel ağırlık o analizde uygulanmaz, başlıkta not edilir (önce iki ağırlık birlikte uygulanıyordu) | Öteki analizlerdeki form önceliği kuralı |
+| Oaxaca-Blinder ayrıştırması | Karışık büyük/küçük harfli ya da Türkçe harfli grup ve kategori etiketleri | A/B grubu ve taban düzey harf büyüklüğü ve aksandan bağımsız alfabetik sırayla seçilir; kategorik değişkenlerin taban düzeyi çıktıda yazılır | Düzey sırası yaygın istatistik yazılımlarındaki etken sırasıyla aynıdır |
+| Ağ meta-analizi, çok değişkenli meta-analiz ve meta-regresyon | Rakam ya da aksan içeren etiketler | Varsayılan başvuru düzeyi yerel alfabetik sıradaki ilk düzeydir; rakamlar karakter olarak sıralanır (T10, T2'den önce gelir) | Başvuru düzeyi yaygın uygulamayla aynıdır |
+| Madde tepki kuramı, DIF | Karışık harfli ya da Türkçe harfli grup etiketleri | Başvuru ve odak grup aynı alfabetik kuralla seçilir | Aynı kural |
+| Eğilim skoru dengesi | İki farklı değer alan sayısal eşdeğişken (ör. 1/2) | İkili değişken sayılır, büyük değer 1; fark oran ölçeğinde verilir, terim adı değeri yazar (female_2). Örnek: ATT en yakın komşu en büyük düzeltilmiş mutlak SMD 0.084 → 0.037. 0/1 kodlu veride sonuç aynıdır | İkili değişken için doğru denge ölçüsü |
+| Madde tepki kuramı, RMSEA güven aralığı | Bütün modeller | Sınırlar N·sd ile hesaplanır (nokta kestirimi değişmez); fark beşinci ondalıktadır (0.029079 → 0.029054) | Yaygın tanımla aynıdır |
+
+#### Tam duyarlık
+
+Sonuç nesneleri ve tablolar artık dört ondalığa yuvarlanmış değeri değil, hesaplanan tam değeri saklar. Yuvarlama yalnız gösterimdedir; tam duyarlıklı dışa aktarım ve karşılaştırmalar yuvarlanmamış değeri kullanır. Ara hesaplar tam değerle yapıldığı için aşağıdaki çıktılarda son basamak ya da gösterim değişir.
+
+| Analiz | 3.1.0 → 3.2.0 |
+|---|---|
+| ANCOVA kısmi F | 124.809 → 124.810 |
+| Bootstrap güven aralığı (değişim katsayısı aralık genişliği) | 0.1467 → 0.1468 |
+| Doğrulayıcı faktör analizi, MLM ölçekli değer | 0.9422235294117648 → 0.9422228893110478 |
+| Cochran Q | Kesin p 0.000000 → 6.83e-12; Monte Carlo p 0.0001 → <0.0001 (karar tam değerle) |
+| Permütasyon testi | p 0.0001 → <0.0001 (karar tam değerle) |
+| Çapraz tablo sütun yüzdesi harf tablosu | 12.8% → 12.7% |
+| Karar ağacı, gradyan artırma, naive Bayes, rastgele orman, MLP | 5 katlı çapraz doğrulama ortalaması ya da SD, son basamakta ±0.0001 |
+| Karma model Wald güven aralığı alt sınırı | −1.603 → −1.602 |
+| PCA (kovaryans matrisi, varsayılan dışı seçenek) | 34.9412 → 34.9413 |
+| ICC, sıfır hata sınırı | Saklanan sonuç tam olarak 1 |
+
+Kümeli anket tasarımlarında ortalama, toplam ve frekansların standart hatası, güven aralığı ve CV değeri artık sabit toplama sırasıyla hesaplanır; son basamak koşudan koşuya değişmez.
+
+### Yeni analizler
+
+- **Regresyon:** kesin lojistik regresyon (Exact Logistic Regression), kesik regresyon (Truncated Regression), sıfırı kesik Poisson ve negatif binom regresyonu (Zero-Truncated Count Regression), aralık sansürlü regresyon (Interval Regression).
+- **Zaman serisi:** yapısal VAR (A/B ve uzun dönem kısıtları, etki-tepki ve varyans ayrıştırması), yerel izdüşümler (duruma bağlı ve araç değişkenli biçimleriyle).
+- **Sağkalım:** cezalı Cox regresyonu (lasso, ridge, elastik ağ), kişi-dönem kesikli zaman sağkalımı.
+- **Meta-analiz:** çok değişkenli, üç düzeyli, ağ meta-analizi ve ikili sonuç için kesin olabilirlikli meta-analiz.
+- **Aykırı değer:** Tietjen-Moore testi eklendi; Rosner genelleştirilmiş ESD testine adım tablosu geldi.
+- Yeni analizler örnek veri, betik (.mqs) desteği, Yardım bölümü ve analiz danışmanı önerileriyle gelir. Analiz sayısı 22 kategoride 196'dır.
+
+### Yeni seçenekler
+
+Hepsi varsayılan olarak kapalıdır; mevcut sonuçlar değişmez.
+
+- Regresyon ve GLM: küme-sağlam standart hata ve Root MSE; çok terimli lojistikte sağlam kovaryans; gamma, ters Gauss ve Tweedie GLM'de vaka ağırlığı; sıfır şişirmeli ve engelli modellerde ayrı sıfır kısmı yordayıcıları; sabitsiz ridge ve lasso; kantil regresyonda iid çekirdek standart hatası; doğrusal olmayan regresyonda n = p ve n = p + 1; Hosmer-Lemeshow dış doğrulama; sağlam regresyonda yuvarlatılmış MAD sabiti (0.6745) ve Huber ölçek sabiti.
+- Karma modeller ve GEE: sabit terimsiz sabit etkiler, 2. ve 3. düzey rastgele eğim, köşegen heterojen artık varyansı; GLMM'de rastgele eğim ve çaprazlanmış rastgele etkiler; GEE'de sıralı ve nominal yanıt, Fay-Graubard ve Morel küçük örneklem kovaryansları.
+- Sağkalım: Cox vaka ağırlığı; Kaplan-Meier'de sıklık ağırlığı, tam sayı olmayan ağırlık (sağlam standart hata) ve giriş zamanı; yeni sağkalım analizlerinde tabaka, ağırlık ve cezasız ortak değişken.
+- Zaman serisi: Yule-Walker AR, sabitsiz ARIMA, aralıklarda en çok olabilirlik σ'sı, kuramsal ACF; sabit UCM varyansları; üstel düzleştirmede çarpımsal hata ve sabit başlangıç durumları; ikinci dereceden eğilimli VAR; eğilim-döngü süzgeçlerinde evrişim ve özyinelemeli süzgeç.
+- Çok değişkenli ve ölçek: SEM ve CFA'da serbest etiketli ilk yük, yardımcı değişkenler ve CFI/TLI'nin 1'de kesilmesi; açımlayıcı faktör analizinde Bartlett düzeltmesiz ki-kare; gizil sınıf analizinde gözlenen bilgi ve sandviç standart hataları; MANOVA'da Hotelling-Lawley için Pillai-Samson F yaklaşımı; PCA'da döndürülmüş kareler toplamı; MTK'da karesel integrasyon noktası sayısı; MLP'de gruplu eğitim/test bölmesi.
+- Testler ve betimsel: Pearson, Spearman ve Kendall tek çalıştırmada; Mann-Whitney ve Wilcoxon'da kesin ve asimptotik p birlikte; tek oran testinde Clopper-Pearson; normallikte PPCC ve düzeltilmiş Anderson-Darling; çok değişkenli özette açıklık ile ortalama ve varyans güven aralıkları.
+- Deney tasarımı ve kalite: merkez noktaları, eğrilik testi ve indirgenmiş faktöriyel model; yanıt yüzeyinde verinin tasarım biriminde kanonik analiz; süreç yeterliliğinde el kitabı CPL/CPU güven aralığı.
+- Güven düzeyi: GAM, uzaysal SAC ve varyans bileşenlerinde seçilebilir güven düzeyi (varsayılan %95); açımlayıcı faktör analizi ve madde tepki kuramında RMSEA güven düzeyi (varsayılan %90).
+- Meta-analiz: oran (PFT) ve ön-son (SMCR, SMCC) etki büyüklükleri, huni grafiğinde Egger çizgisi ve gölgeli bölge.
+- Yeni çıktılar: gizil sınıf ve gizil profil analizinde bootstrap olabilirlik oranı testi sürerken tekrar sayısı ve tahmini kalan süre gösterilir; yapısal VAR'da varyans ayrıştırması bütün ufuklar için metne ve tabloya eklendi.
+
+### Düzeltmeler, uyarılar ve iletiler
+
+- Ham hata veren durumlar giderildi: bir değerlendiricinin tam örneği olmadığı öznitelik uyum analizi; kimlik sütunlu ve k en yakın komşu ağırlıklı Moran I ve SAC; aynı sütunun iki role seçilmesi (doğrusal olmayan regresyon, zamana bağlı Cox, aralık sansürü).
+- Doğrulayıcı faktör analizinde örnek veri yüklenince Çalıştır düğmesi pasif kalıyordu; düğme artık seçili faktörlere ve faktör sayısına göre açılır (faktör başına en az 2 gösterge, tek faktörde 3).
+- Ridge ve lasso ikili hedefte metin etiketlerini kabul eder; satır sayısı yetmezse açık ileti yazar.
+- Aracılık analizlerinde X ve ortak değişken listeleri 0/1 sütunlarını da sunar.
+- Zamana bağlı Cox atılan satırları ve ilk ya da son aralıkları, yarışan riskler atlanan Fine-Gray modelini bildirir.
+- Mevsimsel ARIMA sınır uyarısı her çarpanı ayrı denetler; iç boşluklu seride hesaplanmayan ölçüler ve ETS otomatik yönteminde uygulanmayan eğilim türü yazılır; GARCH özeti iki artık testini birlikte yansıtır.
+- Yanıt yüzeyinde durağan nokta yoksa bu belirtilir; Bayesçi korelasyonda çok küçük BF bilimsel gösterimle yazılır; Bayesçi analizlerde yordayıcı sayısı sabit terimi saymaz; toplamsal etkileşimde tanımsız S değeri "-" ile gösterilir; kümesiz anket regresyonunda örnekleme birimi satırı belirtilir.
+- Çapraz karma modelde ML/REML ve serbestlik derecesi başlıkları, Greenhouse-Geisser uygulanınca küresellik uyarısı, Wilcoxon Hodges-Lehmann etiketi, kNN, Tobit, uzaysal ve etkileşim notları ile Türkçe ekler düzeltildi.
+
+Analizlere göre diğer düzeltmeler:
+
+- **p gösterimi ve dışa aktarım:** çok küçük p değerleri tablo ve metinde "<0.0001" yazılır, "0.0" ya da "0.000" görünmez (araç değişkenli regresyon, çoklu atama, panel, parametrik sağkalım, yol analizi, PLS-SEM, sağlam yöntemler, SEM, uzaysal hata ve gecikme modelleri dahil). HTML, Word ve PDF dışa aktarımında küçük p ve ondalık basamaklar doğrudur; CSV ve Excel tam duyarlıklı değer yazar; "-0.0" yazılmaz. ROC eşitlik notunda sonsuz eşik sözle belirtilir.
+- **Doğrusal olmayan regresyon:** doğru çözümde yersiz "pozitif tanımlı değil" ya da eyer noktası uyarısı çıkmaz; kestirim ve standart hata değişmez.
+- **Doğrusal regresyon:** basamak kaybı uyarısı yalnız gerçekten kayıp olan verilerde çıkar; doğru hane tahmini her katsayının hatasını doğrudan ölçer, büyük sabit kaydırmalı yanıtta da kaybı gösterir; katsayılar değişmez.
+- **Bayesçi korelasyon:** yöntem metni kullanılan κ değerini yazar.
+- **Aykırı değer ve anomali:** anomali metnine ESD adım tablosu eklendi; ESD için küçük örneklem ve "yarıdan fazla aykırı" uyarıları verilir.
+- **Uzaysal analiz:** Moran sabit seri iletisi eşiği doğru yazar.
+- **Testler:** Cochran Q p etiketleri, McNemar güven aralığı notu; tek örneklem t testinde sütunlar ve toplu hipotezde çözümlenemeyen değişkenler sessizce düşmez, listelenir.
+- **Boyut indirgeme:** t-SNE ve UMAP gürültü payı cümlesi düzeltildi; PCA tekil matris uyarısı gerçek en küçük özdeğeri yazar.
+- **Ridge ve lasso:** başlık, çapraz doğrulamayla seçilen α değerini yazar.
+- **Veri yükleme:** "310.20" ve "310.2" gibi sayıya çevrilince birleşen kodlar yükleme raporunda listelenir.
+
+- **Sınır uyarıları:** sayım regresyonu ve göreli riskte tek gözlemli düzey ya da tek olayda yarı ayrışma uyarısı verilir (sayılar aynı); düzenlileştirilmiş regresyonda sıralı veride karıştırmasız ardışık katlar ve sıralı yanıtta k katlı çapraz doğrulama uyarısı verilir.
+- **Etiket ve notlar:** iki yönlü varyans analizi üst bloğunda yıldız düzeyi doğru; Wilcoxon bölünmüş z notunda T⁺ doğru; probit sınıflandırma başlığı seçilen kesimi yazar; logit dışı sıralı bağlarda paralellik başlıkları doğru; aralık sansürlü AFT'de p "<0.0001"; tamsayı tarih sütunu değer olarak gösterilir; karmaşık örneklem Cox jackknife dipnotu, anomali yardım metni ve iki mevsim gücü ölçüsü notu düzeltildi; ICC'de %95 dışı düzey ya da ρ0 > 0 için not eklendi.
+- **Girişler:** planlı kontrast kesirli katsayı (−1/3) kabul eder; HDBSCAN'de kullanılmayan eps kutusu kapalıdır; tohum alanları ilgili seçenek açılınca etkinleşir; makine öğrenmesi olasılık eşiği ipucu eşiğin uygulandığı bütün çıktıları yazar.
+- **Metin:** "p = <0.0001", "-0.0000", "nan" ve liste gösterimleri sonuç metninden temizlendi; tek değerli sütun başlıkta not edilir.
+
+- **Yerel izdüşümler ve ağ meta-analizi:** küçük örneklem uyarısı artık serbestlik derecesine (gözlem sayısı eksi katsayı sayısı) bakar; sıfır hücre iletisi eklenen 0.5 olaysız gözlemi de yazar.
+- **İletiler ve örnekler:** sıfırı kesik sayım regresyonunda kesirli değer iletisi pozitif tamsayı ister; aracılık analizinin örnek verisi uyarısız yüklenir; koordinatlı örnek verilerde yüklemede koordinat sistemi sorulmaz.
+- **Ayarlar ve uyarılar:** yaklaşık 25 formda o durumda etkisi olmayan ayarlar devre dışı görünür; çoklu karşılaştırmada atılan satır sayısı, çoklu yanıt tablolarında boş vakalar ve birikimli meta-analizde eşit sıralama değerleri için uyarı verilir; faktöriyel tasarımda metin düzeyli etkenler çözümlenir; sayımlar tam sayı olarak gösterilir; olabilirlik oranı testlerinde çok küçük p "p < 1e-300" biçiminde yazılır; Fama-MacBeth tabloları varlık tablosu ayarını izler.
+
+### Örnek veri ve yardım
+
+- Yeni analizlerin örnek veri dosyaları eklendi.
+- Örnek ayarları: varyans bileşenleri örneğinde olabilirlik oranı testi açık gelir; korelasyon örnekleri varsayılan güven aralığını kullanır; sağkalım örnekleri düzey sırasını ve ayarlarını yükler.
+- Yardım belgesine yeni analiz ve seçeneklerin bölümleri ile daha önce bölümü olmayan on üç analizin açıklaması eklendi; başlıklar menü adlarıyla aynıdır (Türkçe, İngilizce, İspanyolca).
+
+### Sürüm kapısı
+
+- Dayanıklılık turu: son kodda 196 analizde yaklaşık 59 000 çalıştırma (önceki turla birlikte 107 000'den fazla) (bozuk, eksik ve küçük veri, seçenek çiftleri, değişmezlik denetimi); ham hata sayısı 5'ten 0'a indi. Bellek yetmezliği ve kestirim hataları artık çevrilmiş uyarı verir; çoklu atamada MCAR notu seçilen anlamlılık düzeyini yazar.
+- Tam test takımı: 1084 test dosyası geçti.
+- Bağımsız okur denetimi: yeni on üç analiz ile bu sürümde değişen analizlerin bütün çıktıları kodu yazmamış bir denetçi tarafından satır satır okundu ve başvuru hesaplarıyla sınandı; bulunan kusurlar bu sürümde giderildi.
+- Uzman soru bankası: sertifika sorularının hazırlanması sırasında bildirilen 222 kaydın tamamı yeniden sınandı; gerçek kusur olan 176 kayıt bu sürümde düzeltildi.
+- Uluslararası başvuru veri setleriyle karşılaştırma: geliştirme kümesinde geçen eşleme 133'ten 138'e, ayrılmış kümede 38'den 39'a çıktı; hiçbir eşleme kötüleşmedi.
+- NIST StRD doğrulama protokolü son kodda yeniden çalıştırıldı: hiçbir sınıf kötüleşmedi, hiçbir doğru hane (LRE) düşmedi; doğrusal olmayan regresyonda doğru çözümlerdeki yersiz eyer noktası uyarısı kalktı; Wampler4 doğru hane tahmini gerçek değeri (8.30) verir ve uyarır.
+- Gerçek örnek uygulaması: Başvuru Kitabı'nın bütün bölüm örnekleri son kodda arayüzden yeniden çalıştırıldı ve 178 bağımsız başvuru hesabı betiği hatasız tamamlandı; kitap bu sürümün çıktılarıyla güncellendi.
+
+---
+
 ## [3.1.0] — Aralık 2026 · **Veri Seçimi ve Doğruluk Sürümü**
 
 > "Çalışmadan, yorulmadan, üretmeden rahat yaşamak isteyen toplumlar; önce haysiyetlerini sonra hürriyetlerini ve daha sonra da istiklal ve istikballerini kaybetmeye mahkûmdurlar."
