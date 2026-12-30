@@ -17,10 +17,10 @@
 
 ---
 
-![Version](https://img.shields.io/badge/version-3.1.0-7C3AED?style=flat-square)
+![Version](https://img.shields.io/badge/version-3.2.0-7C3AED?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=flat-square)
 ![Languages](https://img.shields.io/badge/i18n-TR%20%7C%20EN%20%7C%20ES-success?style=flat-square)
-![Analyses](https://img.shields.io/badge/analyses-184%20%2B%207%20map-7C3AED?style=flat-square)
+![Analyses](https://img.shields.io/badge/analyses-196%20%2B%207%20map-7C3AED?style=flat-square)
 ![APA 7](https://img.shields.io/badge/reports-APA%207-27AE60?style=flat-square)
 ![Validated](https://img.shields.io/badge/validated-R%20%7C%20SPSS%20%7C%20SAS-0F766E?style=flat-square)
 
@@ -50,7 +50,7 @@ errors found in these comparisons were fixed (see [Validation](#-validated-again
 
 <div align="center">
 
-| **184** | **22** | **7** | **APA 7** |
+| **196** | **22** | **7** | **APA 7** |
 |:---:|:---:|:---:|:---:|
 | Statistical<br>Analyses | Analysis<br>Categories | Map-tab<br>Methods | Report<br>Generator |
 
@@ -140,7 +140,7 @@ SHA-256** of every file, so each comparison can be reproduced from the original 
   sensitivity analysis.
 - Fully empty rows inside a file are kept as observations (as R does); only trailing empty rows are dropped.
 
-### 2 · 184 analyses with professional options
+### 2 · 196 analyses with professional options
 - **22 categories** in the Statistics tab: descriptive statistics, normality, parametric and
   non-parametric tests, categorical data, multiple response, association and multivariate, meta-analysis,
   regression, econometrics and causal inference, classification, clustering and dimension reduction,
@@ -209,17 +209,17 @@ SHA-256** of every file, so each comparison can be reproduced from the original 
 
 > Pre-built binaries — no Python installation required.
 
-**Latest release: v3.1.0** — see the
-[release notes](https://github.com/omerorucu/merqur/releases/tag/v3.1.0) and the
+**Latest release: v3.2.0** — see the
+[release notes](https://github.com/omerorucu/merqur/releases/tag/v3.2.0) and the
 full changelog in [English](CHANGELOG.en.md) or [Turkish](CHANGELOG.md).
 
 | Platform | Installer | Notes |
 |---|---|---|
-| 🪟 **Windows 10/11** | [`MerQur-3.1.0-windows-x64-Setup.exe`](https://github.com/omerorucu/merqur/releases/download/v3.1.0/MerQur-3.1.0-windows-x64-Setup.exe) · 365 MB | Code-signed · run the installer |
-| 🪟 **Windows portable** | [`MerQur-3.1.0-windows-x64-portable.zip`](https://github.com/omerorucu/merqur/releases/download/v3.1.0/MerQur-3.1.0-windows-x64-portable.zip) · 561 MB | Extract & run `MerQur.exe` |
-| 🍎 **macOS (Apple Silicon)** | [`MerQur-3.1.0-macos.dmg`](https://github.com/omerorucu/merqur/releases/download/v3.1.0/MerQur-3.1.0-macos.dmg) · 632 MB | Notarized by Apple · macOS 12.3 or later · open the DMG and drag MerQur to Applications |
-| 🍎 **macOS (Intel)** | [`MerQur-3.1.0-macos-intel.dmg`](https://github.com/omerorucu/merqur/releases/download/v3.1.0/MerQur-3.1.0-macos-intel.dmg) · 690 MB | Notarized by Apple · macOS 12 or later · for Intel Macs; the row above is for Apple Silicon |
-| 🐧 **Linux** | [`MerQur-3.1.0-linux-x86_64.AppImage`](https://github.com/omerorucu/merqur/releases/download/v3.1.0/MerQur-3.1.0-linux-x86_64.AppImage) · 966 MB | `chmod +x` & run |
+| 🪟 **Windows 10/11** | [`MerQur-3.2.0-windows-x64-Setup.exe`](https://github.com/omerorucu/merqur/releases/download/v3.2.0/MerQur-3.2.0-windows-x64-Setup.exe) · 366 MB | Code-signed · run the installer |
+| 🪟 **Windows portable** | [`MerQur-3.2.0-windows-x64-portable.zip`](https://github.com/omerorucu/merqur/releases/download/v3.2.0/MerQur-3.2.0-windows-x64-portable.zip) · 562 MB | Extract & run `MerQur.exe` |
+| 🍎 **macOS (Apple Silicon)** | [`MerQur-3.2.0-macos.dmg`](https://github.com/omerorucu/merqur/releases/download/v3.2.0/MerQur-3.2.0-macos.dmg) · 633 MB | Notarized by Apple · macOS 12.3 or later · open the DMG and drag MerQur to Applications |
+| 🍎 **macOS (Intel)** | [`MerQur-3.2.0-macos-intel.dmg`](https://github.com/omerorucu/merqur/releases/download/v3.2.0/MerQur-3.2.0-macos-intel.dmg) · 695 MB | Notarized by Apple · macOS 12 or later · for Intel Macs; the row above is for Apple Silicon |
+| 🐧 **Linux** | [`MerQur-3.2.0-linux-x86_64.AppImage`](https://github.com/omerorucu/merqur/releases/download/v3.2.0/MerQur-3.2.0-linux-x86_64.AppImage) · 967 MB | `chmod +x` & run |
 
 **Linux notes** — the AppImage is built on Ubuntu 22.04 and runs on 64-bit distributions with glibc 2.35
 or later (Ubuntu 22.04+, Debian 12+, Linux Mint 21+, Fedora 36+). If it does not start:
@@ -250,7 +250,7 @@ Forest Genetics, Agriculture/Forestry/Aquatic, Sport Sciences). Download them fr
 2. **Data tab** — columns are auto-classified:
    - 🔵 Numeric · 🟠 Categorical · 🟢 Geo (lat/lon) · 🟣 Date · 🔴 Binary · ⚪ Text
    - Multi-choice columns (comma/semicolon-separated) auto-highlighted in purple
-3. **Statistics tab** — pick analysis from the sidebar (184 options across 22 categories)
+3. **Statistics tab** — pick analysis from the sidebar (196 options across 22 categories)
 4. **Run** ▶ — results appear as a **card** with Results / Chart / Table / Frequency tabs
 5. **Report tab** — select cards → export to **DOCX / PDF / HTML / Excel** with cover page
 
@@ -354,9 +354,13 @@ t(118) = 2.45, p = .016, d = 0.45 (small)
 </details>
 
 <details>
-<summary><b>🧩 Meta-Analysis</b> — 1 analysis</summary>
+<summary><b>🧩 Meta-Analysis</b> — 5 analyses</summary>
 
 - Meta-Analysis
+- Multivariate Meta-Analysis
+- Three-Level Meta-Analysis
+- Network Meta-Analysis
+- Exact-Likelihood Binary Meta-Analysis
 
 </details>
 
@@ -454,7 +458,7 @@ t(118) = 2.45, p = .016, d = 0.45 (small)
 </details>
 
 <details>
-<summary><b>⚡ Advanced</b> — 23 analyses</summary>
+<summary><b>⚡ Advanced</b> — 27 analyses</summary>
 
 - VARCOMP (Variance Components Analysis)
 - GAM (Non-Linear Regression)
@@ -467,6 +471,10 @@ t(118) = 2.45, p = .016, d = 0.45 (small)
 - Partial Least Squares (PLS)
 - Probit Regression
 - Tobit Regression (Censored)
+- Exact Logistic Regression
+- Truncated Regression
+- Zero-Truncated Count Regression
+- Interval Regression
 - Conditional Logit (Choice Model)
 - Bayesian t-Test (BEST)
 - Bayesian Correlation
@@ -496,21 +504,23 @@ t(118) = 2.45, p = .016, d = 0.45 (small)
 </details>
 
 <details>
-<summary><b>⏱ Survival</b> — 8 analyses</summary>
+<summary><b>⏱ Survival</b> — 10 analyses</summary>
 
 - Kaplan-Meier Survival Analysis
 - Cox Regression
+- Penalized Cox Regression (Lasso / Ridge / Elastic Net)
 - Parametric Survival (AFT)
 - Competing Risks
 - Time-dependent Cox Regression
 - Complex-Survey Cox Regression (Weighted)
 - Interval-Censored Survival
+- Discrete-Time Survival (Person-Period)
 - Frailty Cox
 
 </details>
 
 <details>
-<summary><b>📅 Time Series</b> — 15 analyses</summary>
+<summary><b>📅 Time Series</b> — 17 analyses</summary>
 
 - Time Series
 - STL Seasonal Decomposition
@@ -519,6 +529,8 @@ t(118) = 2.45, p = .016, d = 0.45 (small)
 - Mann-Kendall + Sen's Slope
 - Anomaly Detection
 - VAR (Vector Autoregression)
+- Structural VAR (SVAR, A/B Restrictions)
+- Local Projections (Impulse Responses)
 - Cointegration (Johansen / Engle-Granger)
 - GARCH (Volatility Model)
 - Unobserved Components Model (Structural Time Series)
@@ -596,7 +608,17 @@ t(118) = 2.45, p = .016, d = 0.45 (small)
 </details>
 
 <details>
-<summary><b>🆕 Added in v3.1.0</b> — data selection and accuracy release</summary>
+<summary><b>🆕 Added in v3.2.0</b> — "Bergama"</summary>
+
+- 12 new analyses: exact logistic, truncated, zero-truncated count and interval regression; structural VAR and local projections; penalized Cox regression and person-period discrete-time survival; multivariate, three-level, network and exact-likelihood binary meta-analysis (196 analyses in 22 categories)
+- The Tietjen-Moore outlier test and many new options (all off by default); results are now stored at full precision
+- Edge cases and unidentified models now give explicit warnings or undefined values instead of misleading results
+- The results of some analyses may differ from the previous version (listed under a separate heading in the changelog)
+
+</details>
+
+<details>
+<summary><b>✅ Updated in v3.1.0</b> — data selection and accuracy release</summary>
 
 - Case selection (filter), general data weighting that also accepts fractional weights, split-by-group, and a measurement level (nominal, ordinal, scale) for each column
 - Findings of the validation sweeps made after 3.0.0 were fixed in one release: numbers that came out wrong or incomplete were corrected, and edge cases now give explicit warnings instead of misleading results
@@ -880,7 +902,7 @@ For bug reports, feature requests, or translation contributions:
 
 <div align="center">
 
-**MerQur v3.1.0** · 184 Analyses · 7 Map Methods · 22 Categories · Spatial Modeling · APA 7 Reports
+**MerQur v3.2.0** · 196 Analyses · 7 Map Methods · 22 Categories · Spatial Modeling · APA 7 Reports
 
 *With MerQur, your academic research stays one step ahead.*
 
