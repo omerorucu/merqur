@@ -6,6 +6,18 @@
 
 ---
 
+## [3.2.1] — Aralık 2026 · **Bergama**
+
+> "Çalışmadan, yorulmadan, üretmeden rahat yaşamak isteyen toplumlar; önce haysiyetlerini sonra hürriyetlerini ve daha sonra da istiklal ve istikballerini kaybetmeye mahkûmdurlar."
+> — Mustafa Kemal Atatürk
+
+> "Las sociedades que quieren vivir cómodamente sin trabajar, sin cansarse y sin producir están condenadas a perder primero su dignidad, luego su libertad y después su independencia y su porvenir."
+> — Mustafa Kemal Atatürk
+
+MerQur 3.2.1, sonuç sekmelerinin en sağına **Açıklama** sekmesini ekler: seçili analizin Başvuru Kitabı bölümü programın içinde, internet gerekmeden okunur. Parametre tablolarında her seçeneğin sonucu nasıl değiştirdiği ve nasıl yorumlanacağı yazılır; bir hakemin özellikle sorgulayacağı kavramlar (varsayımlar, yöntem seçimleri, etki büyüklüğü tanımı, raporlanması gerekenler) açık renkle vurgulanır. Yeni analiz eklenmedi; hesaplanan sonuçlar ve rapor çıktıları 3.2.0 ile aynıdır.
+
+---
+
 ## [3.2.0] — Aralık 2026 · **Bergama**
 
 > "Çalışmadan, yorulmadan, üretmeden rahat yaşamak isteyen toplumlar; önce haysiyetlerini sonra hürriyetlerini ve daha sonra da istiklal ve istikballerini kaybetmeye mahkûmdurlar."
