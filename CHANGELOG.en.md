@@ -6,6 +6,18 @@
 
 ---
 
+## [3.2.1] — December 2026 · **Bergama**
+
+> "Societies that wish to live in comfort without working, without tiring and without producing are doomed to lose first their dignity, then their freedom, and finally their independence and their future."
+> — Mustafa Kemal Atatürk
+
+> "Las sociedades que quieren vivir cómodamente sin trabajar, sin cansarse y sin producir están condenadas a perder primero su dignidad, luego su libertad y después su independencia y su porvenir."
+> — Mustafa Kemal Atatürk
+
+MerQur 3.2.1 adds an **Explanation** tab to the right of the result tabs: the Reference Book chapter of the selected analysis is shown inside the program, offline (in Spanish the chapter is shown in English). Parameter tables explain how each option changes the result and how to interpret it; concepts a reviewer is likely to question (assumptions, method choices, effect size definitions, reporting requirements) are highlighted in a light colour. No new analyses; computed results and report exports are the same as in 3.2.0.
+
+---
+
 ## [3.2.0] — December 2026 · **Bergama**
 
 > "Societies that wish to live in comfort without working, without tiring and without producing are doomed to lose first their dignity, then their freedom, and finally their independence and their future."
