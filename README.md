@@ -17,7 +17,7 @@
 
 ---
 
-![Version](https://img.shields.io/badge/version-3.2.0-7C3AED?style=flat-square)
+![Version](https://img.shields.io/badge/version-3.2.1-7C3AED?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=flat-square)
 ![Languages](https://img.shields.io/badge/i18n-TR%20%7C%20EN%20%7C%20ES-success?style=flat-square)
 ![Analyses](https://img.shields.io/badge/analyses-196%20%2B%207%20map-7C3AED?style=flat-square)
@@ -209,17 +209,17 @@ SHA-256** of every file, so each comparison can be reproduced from the original 
 
 > Pre-built binaries — no Python installation required.
 
-**Latest release: v3.2.0** — see the
-[release notes](https://github.com/omerorucu/merqur/releases/tag/v3.2.0) and the
+**Latest release: v3.2.1** — see the
+[release notes](https://github.com/omerorucu/merqur/releases/tag/v3.2.1) and the
 full changelog in [English](CHANGELOG.en.md) or [Turkish](CHANGELOG.md).
 
 | Platform | Installer | Notes |
 |---|---|---|
-| 🪟 **Windows 10/11** | [`MerQur-3.2.0-windows-x64-Setup.exe`](https://github.com/omerorucu/merqur/releases/download/v3.2.0/MerQur-3.2.0-windows-x64-Setup.exe) · 366 MB | Code-signed · run the installer |
-| 🪟 **Windows portable** | [`MerQur-3.2.0-windows-x64-portable.zip`](https://github.com/omerorucu/merqur/releases/download/v3.2.0/MerQur-3.2.0-windows-x64-portable.zip) · 562 MB | Extract & run `MerQur.exe` |
-| 🍎 **macOS (Apple Silicon)** | [`MerQur-3.2.0-macos.dmg`](https://github.com/omerorucu/merqur/releases/download/v3.2.0/MerQur-3.2.0-macos.dmg) · 633 MB | Notarized by Apple · macOS 12.3 or later · open the DMG and drag MerQur to Applications |
-| 🍎 **macOS (Intel)** | [`MerQur-3.2.0-macos-intel.dmg`](https://github.com/omerorucu/merqur/releases/download/v3.2.0/MerQur-3.2.0-macos-intel.dmg) · 695 MB | Notarized by Apple · macOS 12 or later · for Intel Macs; the row above is for Apple Silicon |
-| 🐧 **Linux** | [`MerQur-3.2.0-linux-x86_64.AppImage`](https://github.com/omerorucu/merqur/releases/download/v3.2.0/MerQur-3.2.0-linux-x86_64.AppImage) · 967 MB | `chmod +x` & run |
+| 🪟 **Windows 10/11** | [`MerQur-3.2.1-windows-x64-Setup.exe`](https://github.com/omerorucu/merqur/releases/download/v3.2.1/MerQur-3.2.1-windows-x64-Setup.exe) · 370 MB | Code-signed · run the installer |
+| 🪟 **Windows portable** | [`MerQur-3.2.1-windows-x64-portable.zip`](https://github.com/omerorucu/merqur/releases/download/v3.2.1/MerQur-3.2.1-windows-x64-portable.zip) · 571 MB | Extract & run `MerQur.exe` |
+| 🍎 **macOS (Apple Silicon)** | [`MerQur-3.2.1-macos.dmg`](https://github.com/omerorucu/merqur/releases/download/v3.2.1/MerQur-3.2.1-macos.dmg) · 649 MB | Notarized by Apple · macOS 12.3 or later · open the DMG and drag MerQur to Applications |
+| 🍎 **macOS (Intel)** | [`MerQur-3.2.1-macos-intel.dmg`](https://github.com/omerorucu/merqur/releases/download/v3.2.1/MerQur-3.2.1-macos-intel.dmg) · 709 MB | Notarized by Apple · macOS 12 or later · for Intel Macs; the row above is for Apple Silicon |
+| 🐧 **Linux** | [`MerQur-3.2.1-linux-x86_64.AppImage`](https://github.com/omerorucu/merqur/releases/download/v3.2.1/MerQur-3.2.1-linux-x86_64.AppImage) · 975 MB | `chmod +x` & run |
 
 **Linux notes** — the AppImage is built on Ubuntu 22.04 and runs on 64-bit distributions with glibc 2.35
 or later (Ubuntu 22.04+, Debian 12+, Linux Mint 21+, Fedora 36+). If it does not start:
@@ -608,7 +608,16 @@ t(118) = 2.45, p = .016, d = 0.45 (small)
 </details>
 
 <details>
-<summary><b>🆕 Added in v3.2.0</b> — "Bergama"</summary>
+<summary><b>🆕 Added in v3.2.1</b> — "Bergama"</summary>
+
+- New Explanation tab next to the result tabs: the Reference Book chapter of the selected analysis, inside the program and offline
+- Parameter tables explain how each option changes the result and how to interpret it
+- Concepts a reviewer is likely to question are highlighted; computed results are the same as in v3.2.0
+
+</details>
+
+<details>
+<summary><b>✅ Updated in v3.2.0</b> — "Bergama"</summary>
 
 - 12 new analyses: exact logistic, truncated, zero-truncated count and interval regression; structural VAR and local projections; penalized Cox regression and person-period discrete-time survival; multivariate, three-level, network and exact-likelihood binary meta-analysis (196 analyses in 22 categories)
 - The Tietjen-Moore outlier test and many new options (all off by default); results are now stored at full precision
@@ -902,7 +911,7 @@ For bug reports, feature requests, or translation contributions:
 
 <div align="center">
 
-**MerQur v3.2.0** · 196 Analyses · 7 Map Methods · 22 Categories · Spatial Modeling · APA 7 Reports
+**MerQur v3.2.1** · 196 Analyses · 7 Map Methods · 22 Categories · Spatial Modeling · APA 7 Reports
 
 *With MerQur, your academic research stays one step ahead.*
 
